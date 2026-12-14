@@ -170,7 +170,10 @@
 
     function getFramePath(globalFrame) {
         const { folderNum, localFrameNum } = getFrameLocation(globalFrame);
-        const prefix = window.location.pathname.startsWith('/web-images') ? '/web-images' : '';
+        const p = window.location.pathname;
+        const prefix = p.startsWith('/web-images') ? '/web-images'
+                     : p.startsWith('/NEXA-WEBSITE') ? '/NEXA-WEBSITE'
+                     : '';
         return `${prefix}/folder-${folderNum}/folder-${folderNum}-frame- (${localFrameNum}).jpg`;
     }
 

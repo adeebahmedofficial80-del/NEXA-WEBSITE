@@ -46,7 +46,7 @@ module.exports = async function handler(req, res) {
     }
 
     try {
-        const data = req.body || {};
+        const data = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
 
         // 1. Honeypot check
         if (data.website || data.hp_check) {

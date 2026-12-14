@@ -28,7 +28,7 @@
             fluorescent:   new Audio('assets/sfx/freesound_community-flourescent-light-29596.mp3'),
             robot:         new Audio('assets/sfx/ArcadeGameButton_S011TE.16.mp3'),
             tvShutdown:    new Audio('assets/sfx/dragon-studio-tv-shutdown-386167.mp3'),
-            cooling:       new Audio('assets/sfx/Air Conditioner Sounds - 100% Black Screen White Noise.mp3'),
+            cooling:       new Audio('assets/sfx/Air%20Conditioner%20Sounds%20-%20100%25%20Black%20Screen%20White%20Noise.mp3'),
             addingMachine: new Audio('assets/sfx/AddingMachine_S011OF.1.mp3')
         },
         init() {
