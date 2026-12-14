@@ -765,18 +765,17 @@
 
         blurTargets.forEach(wrapBlurWords);
 
-        // B. SplitText on Hero Title ("NEXA AI")
+        // B. SplitText on Hero Title ("NEXA AI") — apply gradient directly per inline-block char
         const heroTitle = document.getElementById('heroTitle');
         if (heroTitle && !heroTitle.dataset.rbSplitDone) {
             heroTitle.dataset.rbSplitDone = '1';
             const txt = heroTitle.textContent.trim();
             heroTitle.textContent = '';
-            heroTitle.classList.add('rb-gradient-text');
             Array.from(txt).forEach((ch, idx) => {
                 const span = document.createElement('span');
-                span.className = 'rb-split-char';
+                span.className = ch === ' ' ? 'rb-split-char' : 'rb-split-char rb-split-char--grad';
                 span.textContent = ch === ' ' ? '\u00A0' : ch;
-                span.style.transitionDelay = `${idx * 48}ms`;
+                span.style.transitionDelay = `${idx * 45}ms`;
                 heroTitle.appendChild(span);
             });
             requestAnimationFrame(() => heroTitle.classList.add('rb-split-in'));
@@ -856,26 +855,45 @@
             requestAnimationFrame(tick);
         };
 
-        // IntersectionObserver for all Scroll-Triggered Text Animations
+        // IntersectionObserver + Scroll Catch-Up so BlurText/DecryptedText/CountUp NEVER stick invisible on fast scroll
+        const activateElement = el => {
+            if (el.dataset.rbBlurDone && !el.classList.contains('rb-blur-in')) {
+                el.classList.add('rb-blur-in');
+            }
+            if (el.dataset.rbOrig !== undefined && !el.dataset.rbDecryptedOnce) {
+                el.dataset.rbDecryptedOnce = '1';
+                runDecrypt(el);
+            }
+            if (el.classList.contains('nx-company__stat-val') || el.classList.contains('nx-tier__amount')) {
+                animateCountUp(el);
+            }
+        };
+
         const io = new IntersectionObserver(entries => {
             entries.forEach(entry => {
                 if (!entry.isIntersecting) return;
-                const el = entry.target;
-                if (el.dataset.rbBlurDone) el.classList.add('rb-blur-in');
-                if (el.dataset.rbOrig !== undefined && !el.dataset.rbDecryptedOnce) {
-                    el.dataset.rbDecryptedOnce = '1';
-                    runDecrypt(el);
-                }
-                if (el.classList.contains('nx-company__stat-val') || el.classList.contains('nx-tier__amount')) {
-                    animateCountUp(el);
-                }
-                io.unobserve(el);
+                activateElement(entry.target);
+                io.unobserve(entry.target);
             });
-        }, { threshold: 0.15 });
+        }, { threshold: 0, rootMargin: '120px 0px 120px 0px' });
 
-        blurTargets.forEach(el => io.observe(el));
-        decryptEls.forEach(el => io.observe(el));
-        countTargets.forEach(el => io.observe(el));
+        const allObserved = [...new Set([...blurTargets, ...decryptEls, ...countTargets])];
+        allObserved.forEach(el => io.observe(el));
+
+        const revealInOrAboveView = () => {
+            const limit = window.innerHeight + 120;
+            allObserved.forEach(el => {
+                const r = el.getBoundingClientRect();
+                if (r.width === 0 && r.height === 0) return;
+                if (r.top <= limit) {
+                    activateElement(el);
+                    io.unobserve(el);
+                }
+            });
+        };
+        window.addEventListener('scroll', revealInOrAboveView, { passive: true });
+        requestAnimationFrame(revealInOrAboveView);
+        setTimeout(revealInOrAboveView, 250);
     }
 
     /* ------------------------------------------------------------

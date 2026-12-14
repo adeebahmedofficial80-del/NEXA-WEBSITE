@@ -170,7 +170,19 @@
     100% { background-position: -80% 0; }
 }
 
-/* GradientText (Flowing multi-stop gradient with glow) */
+/* SplitText Character Gradient (applied directly per inline-block char so Chromium clips cleanly) */
+.rb-split-char--grad {
+    background-image: linear-gradient(135deg, #ffffff 18%, #00e5ff 68%, #8b5cf6 100%);
+    background-size: 160% 160%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #ffffff;
+    filter: drop-shadow(0 0 22px rgba(0, 229, 255, 0.22));
+    animation: rbGradShift 6s ease-in-out infinite alternate;
+}
+
+/* GradientText (Flowing multi-stop gradient for single inline elements) */
 .rb-gradient-text {
     background-image: linear-gradient(120deg, #ffffff 0%, #00e5ff 38%, #60a5fa 68%, #8b5cf6 100%);
     background-size: 220% 220%;
@@ -230,13 +242,12 @@
         rgba(139, 92, 246, 0.3) 45%,
         transparent 72%
     );
-    -webkit-mask:
-        linear-gradient(#000 0 0) content-box,
-        linear-gradient(#000 0 0);
+    -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    -webkit-mask-clip: content-box, border-box;
     -webkit-mask-composite: xor;
-    mask:
-        linear-gradient(#000 0 0) content-box exclude,
-        linear-gradient(#000 0 0);
+    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-clip: content-box, border-box;
+    mask-composite: exclude;
 }
 .rb-spotlight > *:not(.rb-spotlight__light):not(.rb-spotlight__edge):not(.rb-glare-sweep):not(.rb-electric-canvas):not(.rb-border-glow__rim) {
     position: relative;
@@ -249,13 +260,17 @@
     --cursor-angle: 45deg;
     --edge-proximity: 0;
 }
+.rb-border-glow > *:not(.rb-border-glow__rim):not(.rb-electric-canvas):not(.nx-tier__accent) {
+    position: relative;
+    z-index: 2;
+}
 .rb-border-glow__rim {
     position: absolute;
-    inset: -1px;
+    inset: 0;
     border-radius: inherit;
     padding: 1.5px;
     pointer-events: none;
-    z-index: 3;
+    z-index: 1;
     opacity: var(--edge-proximity, 0);
     transition: opacity 0.45s ease;
     background: conic-gradient(
@@ -267,13 +282,12 @@
         #8b5cf6 305deg,
         #00e5ff 360deg
     );
-    -webkit-mask:
-        linear-gradient(#000 0 0) content-box,
-        linear-gradient(#000 0 0);
+    -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    -webkit-mask-clip: content-box, border-box;
     -webkit-mask-composite: xor;
-    mask:
-        linear-gradient(#000 0 0) content-box exclude,
-        linear-gradient(#000 0 0);
+    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-clip: content-box, border-box;
+    mask-composite: exclude;
 }
 
 /* ── 6. ELECTRIC BORDER (Live Plasma Perimeter on Featured Tier) ── */
@@ -339,13 +353,12 @@
         rgba(139, 92, 246, 0.85) 54deg,
         transparent 88deg
     );
-    -webkit-mask:
-        linear-gradient(#000 0 0) content-box,
-        linear-gradient(#000 0 0);
+    -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    -webkit-mask-clip: content-box, border-box;
     -webkit-mask-composite: xor;
-    mask:
-        linear-gradient(#000 0 0) content-box exclude,
-        linear-gradient(#000 0 0);
+    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-clip: content-box, border-box;
+    mask-composite: exclude;
     animation: rbStarOrbit 3.4s linear infinite;
     pointer-events: none;
     z-index: 2;

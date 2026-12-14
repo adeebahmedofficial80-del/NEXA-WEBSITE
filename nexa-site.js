@@ -1466,32 +1466,32 @@
 
         // Use cases
         makeST({
-            trigger: '#usecaseSection', start: 'top 75%',
-            onEnter: () => gsap.from('.nx-usecase', { opacity: 0, y: 30, duration: 0.6, stagger: 0.08, ease: 'power2.out' })
+            trigger: '#usecaseSection', start: 'top 92%', once: true,
+            onEnter: () => gsap.fromTo('.nx-usecase', { opacity: 0.25, y: 18 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.05, clearProps: 'transform,opacity', ease: 'power2.out' })
         });
 
         // Hub items
         makeST({
-            trigger: '#nexaHubSection', start: 'top 75%',
-            onEnter: () => gsap.from('.nx-hub-item', { opacity: 0, y: 30, duration: 0.6, stagger: 0.1, ease: 'power2.out' })
+            trigger: '#nexaHubSection', start: 'top 92%', once: true,
+            onEnter: () => gsap.fromTo('.nx-hub-item', { opacity: 0.25, y: 18 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.05, clearProps: 'transform,opacity', ease: 'power2.out' })
         });
 
         // Privacy cards
         makeST({
-            trigger: '#privacySection', start: 'top 75%',
-            onEnter: () => gsap.from('.nx-privacy-card', { opacity: 0, y: 30, duration: 0.6, stagger: 0.12, ease: 'power2.out' })
+            trigger: '#privacySection', start: 'top 92%', once: true,
+            onEnter: () => gsap.fromTo('.nx-privacy-card', { opacity: 0.25, y: 18 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.06, clearProps: 'transform,opacity', ease: 'power2.out' })
         });
 
         // Product tiers
         makeST({
-            trigger: '#tiersSection', start: 'top 75%',
-            onEnter: () => gsap.from('.nx-tier', { opacity: 0, y: 35, duration: 0.8, stagger: 0.15, ease: 'power3.out' })
+            trigger: '#tiersSection', start: 'top 92%', once: true,
+            onEnter: () => gsap.fromTo('.nx-tier', { opacity: 0.25, y: 18 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.06, clearProps: 'transform,opacity', ease: 'power2.out' })
         });
 
         // Vision statements
         makeST({
-            trigger: '#visionSection', start: 'top 75%',
-            onEnter: () => gsap.from('.nx-vision__statement', { opacity: 0, x: -20, duration: 0.7, stagger: 0.15, ease: 'power2.out' })
+            trigger: '#visionSection', start: 'top 92%', once: true,
+            onEnter: () => gsap.fromTo('.nx-vision__statement', { opacity: 0.25, x: -12 }, { opacity: 1, x: 0, duration: 0.45, stagger: 0.06, clearProps: 'transform,opacity', ease: 'power2.out' })
         });
     }
 
