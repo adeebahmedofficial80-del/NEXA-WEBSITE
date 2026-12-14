@@ -715,12 +715,16 @@
 
         const exitIntroFullscreen = async () => {
             if (!isFsActive) return;
+            const wasNativeFs = usingNativeFs;
             isFsActive = false;
             usingNativeFs = false;
             introOverlay.classList.remove('intro-overlay--fullscreen', 'intro-overlay--os-landscape');
             if (btnExitIntroFs) btnExitIntroFs.hidden = true;
             if (btnIntroFullscreen) btnIntroFullscreen.setAttribute('aria-pressed', 'false');
 
+            if (wasNativeFs && screen.orientation && screen.orientation.lock) {
+                try { await screen.orientation.lock('portrait'); } catch (_) {}
+            }
             if (screen.orientation && screen.orientation.unlock) {
                 try { screen.orientation.unlock(); } catch (_) {}
             }

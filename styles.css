@@ -101,9 +101,14 @@ html.nx-has-intro .official-site {
     transform: none;
 }
 .intro-overlay.intro-overlay--fullscreen .intro-brand,
-.intro-overlay.intro-overlay--fullscreen .intro-actions,
-.intro-overlay.intro-overlay--fullscreen .intro-overlay__vignette {
+.intro-overlay.intro-overlay--fullscreen .intro-overlay__vignette,
+.intro-overlay.intro-overlay--fullscreen .intro-icon-btn--fullscreen {
     display: none;
+}
+.intro-overlay.intro-overlay--fullscreen .intro-actions {
+    z-index: 9999;
+    top: 16px;
+    right: 16px;
 }
 .intro-overlay.intro-overlay--fullscreen .divein-container {
     z-index: 9999;
@@ -192,10 +197,6 @@ html.nx-has-intro .official-site {
     padding: 8px 10px;
 }
 .intro-exit-fs-btn {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    z-index: 9999;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1623,6 +1624,53 @@ html.nx-has-intro .official-site {
 /* ================================================================
    RESPONSIVE
    ================================================================ */
+
+/* ── Mobile Portrait-Only Lock Overlay (Official Site) ── */
+.nx-portrait-lock {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    background: radial-gradient(circle at 50% 42%, rgba(0, 229, 255, 0.08), #05070A 68%);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+}
+.nx-portrait-lock__card {
+    max-width: 340px;
+    padding: 26px 24px;
+    border-radius: 20px;
+    background: rgba(15, 20, 28, 0.85);
+    border: 1px solid rgba(0, 229, 255, 0.28);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+.nx-portrait-lock__icon {
+    color: var(--nexa-cyan);
+    margin-bottom: 12px;
+    display: inline-flex;
+    animation: portraitNudge 2s ease-in-out infinite;
+}
+@keyframes portraitNudge {
+    0%, 100% { transform: rotate(-90deg); }
+    50% { transform: rotate(0deg); }
+}
+.nx-portrait-lock__title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin-bottom: 8px;
+}
+.nx-portrait-lock__desc {
+    font-size: 13px;
+    line-height: 1.55;
+    color: rgba(226, 232, 240, 0.72);
+}
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
+    html:not(.nx-has-intro) .nx-portrait-lock {
+        display: flex;
+    }
+}
 
 @media (max-width: 1199px) {
     .nx-arch-grid { grid-template-columns: 1fr; }

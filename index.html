@@ -69,15 +69,14 @@
                     <line x1="19" y1="5" x2="19" y2="19"></line>
                 </svg>
             </button>
+            <button type="button" class="intro-exit-fs-btn" id="btnExitIntroFs" hidden aria-label="Exit fullscreen mode" title="Exit Fullscreen">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+                <span>EXIT</span>
+            </button>
         </div>
-
-        <button type="button" class="intro-exit-fs-btn" id="btnExitIntroFs" hidden aria-label="Exit fullscreen mode" title="Exit Fullscreen">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18"/>
-                <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-            <span>EXIT</span>
-        </button>
 
         <div class="intro-progress" aria-hidden="true">
             <div class="intro-progress__fill" id="introProgressFill"></div>
@@ -1267,6 +1266,20 @@
         <div class="nx-cursor" id="nxCursor" aria-hidden="true">
             <div class="nx-cursor__dot" id="nxCursorDot"></div>
             <div class="nx-cursor__ring" id="nxCursorRing"></div>
+        </div>
+
+        <!-- Mobile Portrait-Only Guard (touch phones held in landscape on official site) -->
+        <div class="nx-portrait-lock" id="portraitLockOverlay" role="status" aria-live="polite">
+            <div class="nx-portrait-lock__card">
+                <div class="nx-portrait-lock__icon" aria-hidden="true">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+                        <line x1="12" y1="18" x2="12.01" y2="18"/>
+                    </svg>
+                </div>
+                <h3 class="nx-portrait-lock__title">Rotate to Portrait Mode</h3>
+                <p class="nx-portrait-lock__desc">Nexa AI is designed for Portrait view on mobile. Rotate your device upright to continue.</p>
+            </div>
         </div>
 
     </div><!-- /#officialSite -->
