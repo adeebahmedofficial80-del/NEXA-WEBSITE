@@ -514,6 +514,10 @@
     // ============================================================
     function bootOfficialSite(opts = {}) {
         document.documentElement.classList.remove('nx-has-intro');
+        const introVideo = document.getElementById('introVideo');
+        if (introVideo) {
+            try { introVideo.pause(); introVideo.muted = true; } catch (_) {}
+        }
         const introOverlay = document.getElementById('introOverlay');
         if (introOverlay) {
             introOverlay.style.display = 'none';
@@ -657,9 +661,7 @@
             btnIntroMute.setAttribute('aria-pressed', String(isMuted));
             if (introMuteIcon) introMuteIcon.textContent = isMuted ? '🔇' : '🔊';
             if (introMuteLabel) {
-                introMuteLabel.textContent = isMuted
-                    ? ((introUnlocked || introUserMuted) ? 'MUTED' : 'TAP SOUND')
-                    : 'SOUND';
+                introMuteLabel.textContent = isMuted ? 'MUTED' : 'SOUND';
             }
         };
 
@@ -737,8 +739,14 @@
             }
         };
 
-        // Default: play MP4 with audio; only if browser blocks unmuted autoplay, fallback silently & unmute cleanly on first tap without freezing playback
-        const startIntroPlayback = async (isRetry = false) => {
+        // Default: always start unmuted MP4 audio + video; retry unmuted on buffering abort; only mute if browser strictly enforces NotAllowedError
+        const startIntroPlayback = async (retryCount = 0) => {
+            if (!introVideo.paused && !introVideo.ended && !introVideo.muted && !introUserMuted) {
+                introUnlocked = true;
+                syncIntroMuteUI();
+                tickProgress();
+                return;
+            }
             try {
                 introVideo.muted = introUserMuted;
                 introVideo.volume = introUserMuted ? 0 : 1.0;
@@ -747,43 +755,51 @@
                 syncIntroMuteUI();
                 tickProgress();
             } catch (err) {
-                if (!isRetry && err && err.name === 'AbortError') {
-                    introVideo.addEventListener('canplay', () => startIntroPlayback(true), { once: true });
+                if (err && err.name === 'AbortError' && retryCount < 3) {
+                    introVideo.addEventListener('canplay', () => startIntroPlayback(retryCount + 1), { once: true });
                     return;
                 }
-                try {
-                    introVideo.muted = true;
-                    await introVideo.play();
-                    syncIntroMuteUI();
-                    tickProgress();
-
-                    let handledUnlock = false;
-                    const unlockAudio = (e) => {
-                        if (handledUnlock) return;
-                        if (e && e.target && e.target.closest && e.target.closest('#btnSkipIntro, #btnDiveIn, #btnIntroRotate, #btnIntroMute')) {
-                            return;
-                        }
-                        handledUnlock = true;
-                        cleanupUnmute();
-                        introUnlocked = true;
-                        if (!introUserMuted) {
-                            introVideo.muted = false;
-                            introVideo.volume = 1.0;
-                        }
-                        ensureIntroPlaysCleanly();
+                if (err && err.name === 'NotAllowedError') {
+                    try {
+                        introVideo.muted = true;
+                        await introVideo.play();
                         syncIntroMuteUI();
-                    };
-                    const cleanupUnmute = () => {
+                        tickProgress();
+
+                        let handledUnlock = false;
+                        const unlockAudio = (e) => {
+                            if (handledUnlock) return;
+                            if (e && e.target && e.target.closest && e.target.closest('#btnSkipIntro, #btnDiveIn, #btnIntroRotate, #btnIntroMute')) {
+                                return;
+                            }
+                            handledUnlock = true;
+                            cleanupUnmute();
+                            introUnlocked = true;
+                            if (!introUserMuted) {
+                                introVideo.muted = false;
+                                introVideo.volume = 1.0;
+                            }
+                            ensureIntroPlaysCleanly();
+                            syncIntroMuteUI();
+                        };
+                        const cleanupUnmute = () => {
+                            ['touchend', 'click', 'keydown'].forEach(ev =>
+                                document.removeEventListener(ev, unlockAudio, { capture: true })
+                            );
+                            introUnmuteCleanup = null;
+                        };
+                        introUnmuteCleanup = cleanupUnmute;
                         ['touchend', 'click', 'keydown'].forEach(ev =>
-                            document.removeEventListener(ev, unlockAudio, { capture: true })
+                            document.addEventListener(ev, unlockAudio, { capture: true, passive: true })
                         );
-                        introUnmuteCleanup = null;
-                    };
-                    introUnmuteCleanup = cleanupUnmute;
-                    ['touchend', 'click', 'keydown'].forEach(ev =>
-                        document.addEventListener(ev, unlockAudio, { capture: true, passive: true })
-                    );
-                } catch (_err) {
+                    } catch (_err) {
+                        showDiveInStage();
+                    }
+                    return;
+                }
+                if (retryCount < 3) {
+                    introVideo.addEventListener('canplay', () => startIntroPlayback(retryCount + 1), { once: true });
+                } else {
                     showDiveInStage();
                 }
             }
