@@ -17,12 +17,13 @@
     // ============================================================
     // AUDIO CONTROLLER, AMBIENT BGM & SFX MANAGEMENT
     // ============================================================
-    const BGM_BASE_VOLUME = 0.10;
-    const BGM_DUCK_VOLUME = 0.04;
+    const BGM_BASE_VOLUME = 0.025;
+    const BGM_DUCK_VOLUME = 0.008;
 
     const AudioController = {
         muted: false,
         bgmDuckCount: 0,
+        bgmFadeRaf: 0,
         bgm: null,
         sounds: {
             act:           new Audio('assets/audio/01.mp3'),
@@ -37,63 +38,106 @@
             addingMachine: new Audio('assets/sfx/AddingMachine_S011OF.1.mp3')
         },
         init() {
-            try {
-                this.muted = localStorage.getItem('nexa_sound_muted') === 'true';
-            } catch (_) {}
+            // Default to SOUND ON every fresh page entry/reload; clear stale mute flag
+            this.muted = false;
+            try { localStorage.removeItem('nexa_sound_muted'); } catch (_) {}
+
             Object.values(this.sounds).forEach(audio => {
                 audio.preload = 'auto';
             });
+
             this.bgm = new Audio('assets/audio/bg-ambient.mp3');
             this.bgm.loop = true;
             this.bgm.preload = 'auto';
             this.bgm.volume = BGM_BASE_VOLUME;
+            this.bgm.addEventListener('canplaythrough', () => {
+                if (!this.muted && this.bgm.paused) this.startBgm();
+            }, { once: true });
+
             this.updateMuteUI();
             this.bindAutoplayUnlock();
-            if (!this.muted) {
-                this.startBgm();
-            }
+            this.startBgm();
+            window.addEventListener('load', () => {
+                if (!this.muted && this.bgm && this.bgm.paused) this.startBgm();
+            }, { once: true });
         },
         bindAutoplayUnlock() {
             if (this._onFirstGesture) return;
             const onFirstGesture = (e) => {
-                if (e && e.target && e.target.closest('#globalSoundToggle, #mobileSoundToggle, #commandSoundToggle')) {
+                if (e && e.target && e.target.closest && e.target.closest('#globalSoundToggle, #mobileSoundToggle, #commandSoundToggle')) {
                     return;
                 }
                 if (!this.muted && this.bgm && this.bgm.paused) {
                     this.startBgm();
                 }
             };
-            ['click', 'touchstart', 'keydown'].forEach(evt => {
-                window.addEventListener(evt, onFirstGesture, { passive: true });
+            ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click'].forEach(evt => {
+                document.addEventListener(evt, onFirstGesture, { capture: true, passive: true });
             });
             this._onFirstGesture = onFirstGesture;
         },
         clearAutoplayUnlock() {
             if (!this._onFirstGesture) return;
-            ['click', 'touchstart', 'keydown'].forEach(evt => {
-                window.removeEventListener(evt, this._onFirstGesture);
+            ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click'].forEach(evt => {
+                document.removeEventListener(evt, this._onFirstGesture, { capture: true });
             });
             this._onFirstGesture = null;
         },
+        rampBgmVolume(targetVol, durationMs = 1100) {
+            if (!this.bgm) return;
+            if (this.bgmFadeRaf) {
+                cancelAnimationFrame(this.bgmFadeRaf);
+                this.bgmFadeRaf = 0;
+            }
+            const startVol = Math.min(this.bgm.volume, targetVol);
+            const startTime = performance.now();
+            const step = (now) => {
+                if (this.muted || !this.bgm || this.bgm.paused) {
+                    this.bgmFadeRaf = 0;
+                    return;
+                }
+                const p = Math.min(1, (now - startTime) / durationMs);
+                const ease = 1 - Math.pow(1 - p, 2);
+                this.bgm.volume = startVol + (targetVol - startVol) * ease;
+                if (p < 1) {
+                    this.bgmFadeRaf = requestAnimationFrame(step);
+                } else {
+                    this.bgmFadeRaf = 0;
+                }
+            };
+            this.bgmFadeRaf = requestAnimationFrame(step);
+        },
         startBgm() {
             if (this.muted || !this.bgm) return;
-            this.bgm.volume = this.bgmDuckCount > 0 ? BGM_DUCK_VOLUME : BGM_BASE_VOLUME;
+            const targetVol = this.bgmDuckCount > 0 ? BGM_DUCK_VOLUME : BGM_BASE_VOLUME;
             if (!this.bgm.paused) {
+                this.bgm.volume = targetVol;
                 this.clearAutoplayUnlock();
                 return;
             }
             try {
+                this.bgm.volume = 0.002;
                 const p = this.bgm.play();
                 if (p && typeof p.then === 'function') {
                     p.then(() => {
                         this.clearAutoplayUnlock();
-                    }).catch(() => { /* Awaits first user interaction when autoplay is restricted */ });
+                        this.rampBgmVolume(targetVol, 1200);
+                    }).catch(() => {
+                        this.bgm.volume = targetVol;
+                    });
                 } else {
                     this.clearAutoplayUnlock();
+                    this.rampBgmVolume(targetVol, 1200);
                 }
-            } catch (_) {}
+            } catch (_) {
+                this.bgm.volume = targetVol;
+            }
         },
         stopBgm() {
+            if (this.bgmFadeRaf) {
+                cancelAnimationFrame(this.bgmFadeRaf);
+                this.bgmFadeRaf = 0;
+            }
             if (!this.bgm) return;
             try {
                 this.bgm.pause();
@@ -101,15 +145,12 @@
         },
         setBgmDuck(ducked) {
             this.bgmDuckCount = ducked ? 1 : 0;
-            if (this.bgm) {
+            if (this.bgm && !this.muted) {
                 this.bgm.volume = ducked ? BGM_DUCK_VOLUME : BGM_BASE_VOLUME;
             }
         },
         toggleMute() {
             this.muted = !this.muted;
-            try {
-                localStorage.setItem('nexa_sound_muted', String(this.muted));
-            } catch (_) {}
             this.updateMuteUI();
             if (this.muted) {
                 this.stopBgm();
@@ -390,6 +431,9 @@
         }
         document.body.style.overflow = 'auto';
         initPhase2();
+        if (!AudioController.muted) {
+            AudioController.startBgm();
+        }
     }
 
     function initPhase2() {
