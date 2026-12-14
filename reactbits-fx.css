@@ -256,32 +256,42 @@
     z-index: 4;
 }
 
-/* ── 7. GLARE HOVER (Diagonal Specular Glass Sweep) ──────────────── */
+/* ── 7. GLARE HOVER (Unboxed Diagonal Light Beam Across Device) ──── */
 .rb-glare {
     position: relative;
-    overflow: hidden;
+    overflow: visible;
 }
 .rb-glare-sweep {
     position: absolute;
-    inset: -40%;
-    width: 180%;
-    height: 180%;
+    inset: -12% -20%;
     pointer-events: none;
     z-index: 4;
+    overflow: hidden;
+    -webkit-mask-image: radial-gradient(ellipse 56% 62% at 50% 46%, #000 28%, rgba(0, 0, 0, 0.5) 54%, transparent 78%);
+    mask-image: radial-gradient(ellipse 56% 62% at 50% 46%, #000 28%, rgba(0, 0, 0, 0.5) 54%, transparent 78%);
+    mix-blend-mode: screen;
+}
+.rb-glare-sweep::after {
+    content: '';
+    position: absolute;
+    inset: -35%;
+    width: 170%;
+    height: 170%;
     background: linear-gradient(
-        118deg,
-        transparent 40%,
-        rgba(255, 255, 255, 0.08) 48%,
-        rgba(0, 229, 255, 0.16) 50%,
-        rgba(255, 255, 255, 0.06) 52%,
-        transparent 60%
+        128deg,
+        transparent 43%,
+        rgba(255, 255, 255, 0.05) 47.5%,
+        rgba(0, 229, 255, 0.22) 50%,
+        rgba(255, 255, 255, 0.05) 52.5%,
+        transparent 57%
     );
-    transform: translate(-65%, -65%);
-    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    filter: blur(8px);
+    transform: translate(-55%, -55%);
+    transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
     opacity: 0;
 }
-.rb-glare:hover .rb-glare-sweep {
-    transform: translate(35%, 35%);
+.rb-glare:hover .rb-glare-sweep::after {
+    transform: translate(38%, 38%);
     opacity: 1;
 }
 

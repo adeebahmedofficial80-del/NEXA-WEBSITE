@@ -806,19 +806,19 @@
     const PHOTO_VIEWS = {
         isometric: {
             src: 'assets/device/ChatGPT Image Aug 12, 2026, 08_05_02 AM.png',
-            label: 'Primary Isometric Perspective — Screenless Pocket Form & Emotion-Reactive WS2812B Edge Lighting'
+            label: 'Front Profile — Screenless Pocket Form & Emotion-Reactive WS2812B Perimeter Glow'
         },
         chassis: {
             src: 'assets/device/ChatGPT Image Aug 9, 2026, 12_14_16 PM.png',
-            label: 'Monolithic Silhouette — Ultra-Portable Chassis, Momentary Tactile Switches & USB-C Charging'
+            label: 'Right Profile — Precision Unibody Edge, Momentary Tactile Switches & Slim Pocket Chassis'
         },
         acoustic: {
             src: 'assets/device/ChatGPT Image Aug 9, 2026, 12_14_19 PM.png',
-            label: 'I²S Acoustic Chamber — INMP441 Digital MEMS Microphone, MAX98357A Amp & 3W 4Ω Speaker'
+            label: 'Left Profile — Contoured Side Rail, I²S Acoustic Architecture & USB-C Alignment'
         },
         sensor: {
             src: 'assets/device/ChatGPT Image Aug 9, 2026, 12_14_22 PM.png',
-            label: 'Co-Processor & Sensing Stack — Dual ESP32-S3 / WROOM-32E, L89HA GNSS, BMI270 IMU & DRV2605L Haptics'
+            label: 'Rear Profile — Matte Back Shell Housing Dual ESP32-S3 / WROOM-32E, L89HA GNSS & Haptics'
         }
     };
 

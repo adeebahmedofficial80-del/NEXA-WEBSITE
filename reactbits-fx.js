@@ -1072,13 +1072,13 @@
             }
         }
 
-        // GlareHover on Hardware Studio Display & UseCases Grid MagicBento
-        const productDisplay = document.getElementById('productDisplay');
-        if (productDisplay && !productDisplay.classList.contains('rb-glare')) {
-            productDisplay.classList.add('rb-glare');
+        // Unboxed Diagonal Light Beam on Hardware Studio Photo Wrap & MagicBento
+        const productPhotoWrap = document.getElementById('productPhotoWrap');
+        if (productPhotoWrap && !productPhotoWrap.classList.contains('rb-glare')) {
+            productPhotoWrap.classList.add('rb-glare');
             const sweep = document.createElement('span');
             sweep.className = 'rb-glare-sweep';
-            productDisplay.appendChild(sweep);
+            productPhotoWrap.appendChild(sweep);
         }
         const usecasesGrid = document.querySelector('.nx-usecases__grid');
         if (usecasesGrid) usecasesGrid.classList.add('rb-bento-grid');
