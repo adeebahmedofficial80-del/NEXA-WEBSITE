@@ -766,6 +766,8 @@
     let product3DWireframe   = false;
     let product3DObserver    = null;
     let isProductVisible     = false;
+    let product3DResizeFn    = null;
+    let product3DRenderFn    = null;
 
     function initProductSection() {
         const productDisplay = document.getElementById('productDisplay');
@@ -850,8 +852,8 @@
 
         // If already initialized, ensure loop is active and resize
         if (product3DInitialized) {
-            on3DResize();
-            if (!product3DRAF) render3D();
+            if (product3DResizeFn) product3DResizeFn();
+            if (!product3DRAF && product3DRenderFn) product3DRenderFn();
             return;
         }
 
@@ -1052,6 +1054,7 @@
             product3DCamera.updateProjectionMatrix();
             product3DRenderer.setSize(w, h);
         }
+        product3DResizeFn = on3DResize;
         window.addEventListener('resize', on3DResize, { passive: true });
 
         // IntersectionObserver to pause WebGL rendering when off-screen
@@ -1088,6 +1091,7 @@
 
             product3DRenderer.render(product3DScene, product3DCamera);
         }
+        product3DRenderFn = render3D;
         render3D();
     }
 
