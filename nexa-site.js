@@ -18,7 +18,7 @@
     // AUDIO CONTROLLER, AMBIENT BGM & SFX MANAGEMENT
     // ============================================================
     const BGM_BASE_VOLUME = 0.025;
-    const BGM_DUCK_VOLUME = 0.008;
+    const BGM_DUCK_VOLUME = 0;
 
     const AudioController = {
         muted: false,
@@ -177,13 +177,20 @@
                 this.stopBgm();
                 this.stopAllSfx();
             } else {
-                this.play('act');
+                if (!commandPlaying) {
+                    this.play('act');
+                }
                 this.startBgm();
             }
             return this.muted;
         },
         updateMuteUI() {
             const isM = this.muted;
+            const nexaVideo = document.getElementById('nexaVideo');
+            if (nexaVideo) {
+                nexaVideo.muted = isM;
+                nexaVideo.volume = isM ? 0 : 1.0;
+            }
             const navBtn = document.getElementById('globalSoundToggle');
             const navIcon = document.getElementById('globalSoundIcon');
             const navText = document.getElementById('globalSoundText');
@@ -1619,12 +1626,18 @@
     // ============================================================
     // SECTION 04: COMMAND DEMONSTRATION & SEAMLESS ROOM AUTOMATION
     // ============================================================
+    const VIDEO_CACHE_TAG   = '?v=audio3';
     const commandBlobCache  = new Array(COMMANDS.length).fill(null);
     let commandBlobPrefetchStarted = false;
     let commandVideoToken   = 0;
     let commandRevealTimer  = null;
     let loadedScenarioIdx   = -1;
     let hasPlayedAnyCommand = false;
+
+    function getCommandVideoUrl(idx) {
+        if (idx < 0 || idx >= COMMANDS.length) return '';
+        return VIDEOS_PATH + COMMANDS[idx].src + VIDEO_CACHE_TAG;
+    }
 
     function captureHoldFrame() {
         const video = document.getElementById('nexaVideo');
@@ -1654,7 +1667,7 @@
 
     async function fetchVideoBlob(idx) {
         if (idx < 0 || idx >= COMMANDS.length || commandBlobCache[idx]) return commandBlobCache[idx];
-        const url = VIDEOS_PATH + COMMANDS[idx].src;
+        const url = getCommandVideoUrl(idx);
         try {
             const res = await fetch(url);
             if (!res.ok) return null;
@@ -1763,7 +1776,6 @@
                     <span class="nx-scenario-chip__title">${cmd.text}</span>
                 `;
                 chip.addEventListener('click', () => {
-                    AudioController.play('act');
                     commandPlaying = false;
                     updateCommandUI(idx);
                     handleCommandPress();
@@ -1798,7 +1810,7 @@
             const cmd = COMMANDS[index];
             loadedScenarioIdx = index;
             video.poster = cmd.preview || 'assets/room-base/00.png';
-            video.src = commandBlobCache[index] || (VIDEOS_PATH + cmd.src);
+            video.src = commandBlobCache[index] || getCommandVideoUrl(index);
             video.preload = 'auto';
             video.load();
             video.pause();
@@ -1819,23 +1831,13 @@
         const cmd = COMMANDS[targetIndex];
         if (!cmd) return;
 
-        // Cleanly stop ALL previous room SFX before starting this command's sound
+        // Stop any residual SFX/timers & silence ambient BGM so this scenario's full embedded audio plays cleanly in sync
         AudioController.stopAllSfx();
         AudioController.setBgmDuck(true);
-        AudioController.play('cmd');
-
-        if (cmd.sfx) {
-            AudioController._sfxDelayTimer = setTimeout(() => {
-                AudioController._sfxDelayTimer = null;
-                if (commandPlaying) {
-                    AudioController.play(cmd.sfx, 0.85);
-                }
-            }, 300);
-        }
 
         if (sfxIndicator) {
             sfxIndicator.classList.add('nx-sfx-badge--active');
-            if (sfxLabel) sfxLabel.textContent = `Acoustic SFX: ${cmd.tag} Active`;
+            if (sfxLabel) sfxLabel.textContent = `Audio Synced: ${cmd.tag}`;
         }
 
         if (roomStatus) {
@@ -1852,18 +1854,19 @@
             });
         }
 
-        const targetSrc = commandBlobCache[targetIndex] || (VIDEOS_PATH + cmd.src);
+        const targetSrc = commandBlobCache[targetIndex] || getCommandVideoUrl(targetIndex);
         fetchVideoBlob(targetIndex + 1);
 
         // Hold exact last visible frame on canvas during swap if a command already ran
         const holding = hasPlayedAnyCommand && captureHoldFrame();
         hasPlayedAnyCommand = true;
         video.removeAttribute('poster');
+        video.muted = AudioController.muted;
+        video.volume = AudioController.muted ? 0 : 1.0;
 
         if (loadedScenarioIdx === targetIndex) {
-            if (video.ended || video.currentTime > 0.04) {
-                try { video.currentTime = 0; } catch (_) {}
-            }
+            video.pause();
+            try { video.currentTime = 0; } catch (_) {}
             hideHoldFrame();
             video.play().catch(err => {
                 console.warn('[Nexa Command] Video play error:', err);
@@ -1873,6 +1876,8 @@
             });
             return;
         }
+
+        video.pause();
 
         let revealed = false;
         const reveal = () => {
