@@ -713,7 +713,6 @@
             if (isDiving) return;
             isDiving = true;
 
-            try { sessionStorage.setItem('nexa_intro_seen', '1'); } catch (_) {}
             try { introVideo.pause(); introVideo.muted = true; } catch (_) {}
 
             // Play dive impact chime (BGM starts inside bootOfficialSite welcoming the user)

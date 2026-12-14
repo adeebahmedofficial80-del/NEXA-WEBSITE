@@ -18,13 +18,9 @@
     <script>
         (function () {
             try {
-                var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-                var isReload = nav ? nav.type === 'reload' : (performance.navigation && performance.navigation.type === 1);
-                var hash = window.location.hash || '';
+                try { sessionStorage.removeItem('nexa_intro_seen'); } catch (_) {}
                 var params = new URLSearchParams(window.location.search || '');
-                var seen = sessionStorage.getItem('nexa_intro_seen') === '1';
-                var forceIntro = params.get('intro') === '1';
-                if (forceIntro || (!isReload && !seen && !hash && params.get('phase') !== '2')) {
+                if (params.get('phase') !== '2') {
                     document.documentElement.classList.add('nx-has-intro');
                     var preloadLink = document.createElement('link');
                     preloadLink.rel = 'preload';
@@ -40,7 +36,7 @@
 <body>
 
     <!-- ======================================================
-         INTRO VIDEO STAGE (New Tab / First Entry Only)
+         INTRO VIDEO STAGE
          ====================================================== -->
     <div class="intro-overlay" id="introOverlay" aria-label="Nexa AI Intro Experience">
         <video class="intro-overlay__video" id="introVideo" playsinline preload="auto" disablePictureInPicture>
