@@ -1102,7 +1102,6 @@
         const video       = document.getElementById('nexaVideo');
         const commandBtn  = document.getElementById('commandBtn');
         const resetBtn    = document.getElementById('videoResetBtn');
-        const overlay     = document.getElementById('videoOverlay');
         const scenariosBar= document.getElementById('commandScenariosBar');
         if (!video || !commandBtn) return;
 
@@ -1144,21 +1143,12 @@
         if (resetBtn) resetBtn.addEventListener('click', resetCommandExperience);
 
         video.addEventListener('ended', onVideoEnded);
-        video.addEventListener('play', () => {
-            if (overlay) {
-                gsap.to(overlay, {
-                    opacity: 0, duration: 0.4,
-                    onComplete: () => { overlay.style.pointerEvents = 'none'; }
-                });
-            }
-        });
     }
 
     function loadCommand(index) {
         const video      = document.getElementById('nexaVideo');
         const commandText= document.getElementById('commandText');
         const commandBtn = document.getElementById('commandBtn');
-        const overlay    = document.getElementById('videoOverlay');
         const roomStatus = document.getElementById('roomStatusText');
         const sfxIndicator= document.getElementById('sfxIndicator');
         if (!video) return;
@@ -1199,11 +1189,6 @@
 
             if (roomStatus) {
                 roomStatus.innerHTML = `Environment Status: Ready &bull; Scenario 0${index + 1}: <strong>${cmd.tag}</strong>`;
-            }
-
-            if (overlay) {
-                overlay.style.opacity = '1';
-                overlay.style.pointerEvents = 'auto';
             }
 
             if (commandBtn) {
