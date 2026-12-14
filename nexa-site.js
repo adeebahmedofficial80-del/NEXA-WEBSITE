@@ -436,67 +436,92 @@
     }
 
     // ============================================================
-    // PRODUCT-CENTERED FEATURE NETWORK & NEXA LIFE PULSE
+    // PRODUCT-CENTERED FEATURE NETWORK (Features 10 Split + Orbital)
     // ============================================================
+    const FEATURE_SHORT_LABELS = {
+        hybrid:         'Multi-AI',
+        memory:         'Audio Memory',
+        smarthome:      'Smart Home',
+        lighting:       'Emotion LED',
+        universal:      'Device Bridges',
+        crossapp:       'Cross-Apps',
+        character:      'Personas',
+        gnss:           'Offline GNSS',
+        offline_rtc:    'RTC & Music',
+        earphone:       'Bluetooth',
+        tts_voice:      'Voice TTS',
+        automation:     'Routines',
+        vision_ocr:     'Screen OCR',
+        dev_agent:      'Code Agent',
+        safety_haptics: 'Safety Gates'
+    };
+
+    const NETWORK_OVERVIEW = {
+        eyebrow:  '03 // LIVING INTELLIGENCE SYSTEM',
+        pill:     '15-NODE CONSTELLATION',
+        pillType: '',
+        title:    'The Nexa Capability Constellation.',
+        desc:     'Nexa is the central intelligence. Features radiate through animated neural threads. Select any capability on either side to inspect it.',
+        status:   '15 capabilities active'
+    };
+
+    let networkSwitchTimer = null;
+
     function initFeatureNetwork() {
-        const stage = document.getElementById('networkStage');
-        const svg   = document.getElementById('networkSvg');
+        const stage     = document.getElementById('networkStage');
+        const svg       = document.getElementById('networkSvg');
         const container = document.getElementById('networkNodesContainer');
+        const chipsWrap = document.getElementById('networkLeftChips');
+        const actionBtn = document.getElementById('networkActionBtn');
+        const resetBtn  = document.getElementById('networkResetBtn');
         if (!stage || !svg || !container) return;
 
         container.innerHTML = '';
         svg.innerHTML = '';
+        if (chipsWrap) chipsWrap.innerHTML = '';
 
-        // Center coordinates in SVG viewBox (1000 x 700)
-        const cx = 500;
-        const cy = 350;
+        // Center coordinates in SVG viewBox (620 x 620)
+        const cx = 310;
+        const cy = 310;
+        const rCore = 155;
+        const rSupp = 260;
 
-        // Position nodes radially around central Nexa
         const coreFeatures = FEATURES.filter(f => f.type === 'core');
         const suppFeatures = FEATURES.filter(f => f.type === 'supporting');
-
         const nodeCoordinates = {};
 
-        // Core nodes (7 items on inner ellipse)
-        const rCoreX = 255;
-        const rCoreY = 172;
         coreFeatures.forEach((feat, i) => {
-            // Distribute angles evenly with slight offset
             const angle = (i / coreFeatures.length) * (Math.PI * 2) - Math.PI / 2;
-            const x = Math.round(cx + Math.cos(angle) * rCoreX);
-            const y = Math.round(cy + Math.sin(angle) * rCoreY);
-            nodeCoordinates[feat.id] = { x, y, feat, angle };
+            const x = Math.round(cx + Math.cos(angle) * rCore);
+            const y = Math.round(cy + Math.sin(angle) * rCore);
+            nodeCoordinates[feat.id] = { x, y, feat, angle, index: FEATURES.indexOf(feat) };
         });
 
-        // Supporting nodes (8 items on outer perimeter)
-        const rSuppX = 430;
-        const rSuppY = 278;
         suppFeatures.forEach((feat, i) => {
             const angle = (i / suppFeatures.length) * (Math.PI * 2) - Math.PI / 8;
-            const x = Math.round(cx + Math.cos(angle) * rSuppX);
-            const y = Math.round(cy + Math.sin(angle) * rSuppY);
-            nodeCoordinates[feat.id] = { x, y, feat, angle };
+            const x = Math.round(cx + Math.cos(angle) * rSupp);
+            const y = Math.round(cy + Math.sin(angle) * rSupp);
+            nodeCoordinates[feat.id] = { x, y, feat, angle, index: FEATURES.indexOf(feat) };
         });
 
-        // Build SVG threads and dynamic DOM nodes
-        FEATURES.forEach(feat => {
+        // Build SVG radial threads, pulse dots, right orbital tiles, and left interactive chips
+        FEATURES.forEach((feat, idx) => {
             const coord = nodeCoordinates[feat.id];
             if (!coord) return;
 
             const isCore = feat.type === 'core';
-            const threadColor = isCore ? 'rgba(0,229,255,0.18)' : 'rgba(139,92,246,0.18)';
+            const shortLabel = FEATURE_SHORT_LABELS[feat.id] || feat.title;
 
-            // Base segmented technological thread
+            // Subtle radial spoke thread
             const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
             path.setAttribute('d', `M ${cx} ${cy} L ${coord.x} ${coord.y}`);
-            path.setAttribute('stroke', threadColor);
-            path.setAttribute('stroke-width', '1.2');
-            path.setAttribute('stroke-dasharray', '4 6');
+            path.setAttribute('stroke', isCore ? 'rgba(0,229,255,0.12)' : 'rgba(139,92,246,0.12)');
+            path.setAttribute('stroke-width', '1');
             path.setAttribute('fill', 'none');
             path.setAttribute('id', `thread_${feat.id}`);
             svg.appendChild(path);
 
-            // Travelling pulse energy element along this path
+            // Travelling pulse energy dot along radial spoke
             const pulseCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
             pulseCircle.setAttribute('r', '3.5');
             pulseCircle.setAttribute('fill', isCore ? '#00E5FF' : '#8B5CF6');
@@ -506,37 +531,67 @@
             pulseCircle.setAttribute('id', `pulse_${feat.id}`);
             svg.appendChild(pulseCircle);
 
-            // DOM Node
-            const nodeEl = document.createElement('div');
+            // Right-hand orbiting tile node (no popup capsule expansion)
+            const nodeEl = document.createElement('button');
+            nodeEl.type = 'button';
             nodeEl.className = `nx-node nx-node--${feat.type}`;
             nodeEl.id = `node_${feat.id}`;
-            nodeEl.style.left = `${(coord.x / 1000) * 100}%`;
-            nodeEl.style.top  = `${(coord.y / 700) * 100}%`;
+            nodeEl.setAttribute('aria-label', `${feat.title}: ${feat.desc}`);
+            nodeEl.style.left = `${(coord.x / 620) * 100}%`;
+            nodeEl.style.top  = `${(coord.y / 620) * 100}%`;
 
             nodeEl.innerHTML = `
-                <div class="nx-node__capsule">
-                    <div class="nx-node__icon-shell" title="${feat.title}">
-                        ${feat.icon}
-                    </div>
-                    <div class="nx-node__info">
-                        <span class="nx-node__title">${feat.title}</span>
-                        <span class="nx-node__desc">${feat.desc}</span>
-                    </div>
-                </div>
+                <span class="nx-node__tile">${feat.icon}</span>
+                <span class="nx-node__short">${shortLabel}</span>
             `;
 
-            // Click selection handler
             nodeEl.addEventListener('click', (e) => {
                 e.stopPropagation();
+                AudioController.play('act');
                 selectFeatureNode(feat.id, coord);
             });
 
             container.appendChild(nodeEl);
+
+            // Left-hand interactive selector chip
+            if (chipsWrap) {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = `nx-net-chip nx-net-chip--${feat.type}`;
+                chip.id = `chip_${feat.id}`;
+                chip.setAttribute('role', 'tab');
+                chip.setAttribute('aria-selected', 'false');
+                chip.innerHTML = `${feat.icon}<span>${shortLabel}</span>`;
+                chip.addEventListener('click', () => {
+                    AudioController.play('act');
+                    selectFeatureNode(feat.id, coord);
+                });
+                chipsWrap.appendChild(chip);
+            }
         });
 
-        // Click outside any node collapses the open node
+        // Cycle forward button on left side
+        if (actionBtn) {
+            actionBtn.addEventListener('click', () => {
+                AudioController.play('act');
+                const curIdx = activeFeatureId ? FEATURES.findIndex(f => f.id === activeFeatureId) : -1;
+                const nextFeat = FEATURES[(curIdx + 1) % FEATURES.length];
+                const coord = nodeCoordinates[nextFeat.id];
+                if (coord) selectFeatureNode(nextFeat.id, coord, { forceSelect: true });
+            });
+        }
+
+        // Overview reset button on left side
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                AudioController.play('act');
+                collapseAllNodes(true);
+            });
+        }
+
+        // Click open background of right stage returns to overview
         stage.addEventListener('click', () => {
-            collapseAllNodes();
+            if (activeFeatureId) collapseAllNodes(true);
         });
     }
 
@@ -564,74 +619,137 @@
         });
     }
 
-    // Collapse any active feature node back to icon-only state
-    function collapseAllNodes() {
-        if (!activeFeatureId) return;
-        const prevNode = document.getElementById(`node_${activeFeatureId}`);
-        const prevThread = document.getElementById(`thread_${activeFeatureId}`);
-        if (prevNode) prevNode.classList.remove('nx-node--active');
-        if (prevThread) {
-            prevThread.setAttribute('stroke-width', '1.2');
-            prevThread.style.filter = 'none';
-        }
-        activeFeatureId = null;
-    }
+    // Smooth Blur + Slide Left-Hand Readout Switch
+    function switchLeftReadout(payload) {
+        const readout    = document.getElementById('networkReadout');
+        const eyebrowEl  = document.getElementById('networkEyebrow');
+        const pillEl     = document.getElementById('networkTypePill');
+        const titleEl    = document.getElementById('networkTitle');
+        const descEl     = document.getElementById('networkDesc');
+        const statusEl   = document.getElementById('networkStatusCount');
+        const resetBtn   = document.getElementById('networkResetBtn');
+        const actionBtn  = document.getElementById('networkActionBtn');
+        if (!readout || !titleEl || !descEl) return;
 
-    // Select feature node with Nexa Life Pulse interaction
-    function selectFeatureNode(featId, coord) {
-        // If clicking the currently active node, collapse it
-        if (activeFeatureId === featId) {
-            collapseAllNodes();
+        const applyCopy = () => {
+            if (eyebrowEl) eyebrowEl.textContent = payload.eyebrow;
+            if (pillEl) {
+                pillEl.textContent = payload.pill;
+                pillEl.className = 'nx-network__type-pill' + (payload.pillType ? ` nx-network__type-pill--${payload.pillType}` : '');
+            }
+            titleEl.textContent = payload.title;
+            descEl.textContent  = payload.desc;
+            if (statusEl) statusEl.textContent = payload.status;
+            if (resetBtn) resetBtn.hidden = !activeFeatureId;
+            if (actionBtn) actionBtn.textContent = activeFeatureId ? 'Next Capability \u2192' : 'Explore Next Node \u2192';
+        };
+
+        if (networkSwitchTimer) {
+            clearTimeout(networkSwitchTimer);
+            networkSwitchTimer = null;
+        }
+
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) {
+            applyCopy();
             return;
         }
 
-        // Rule: ONLY ONE FEATURE OPEN AT A TIME
-        collapseAllNodes();
+        readout.classList.remove('nx-network__readout--in-start');
+        readout.classList.add('nx-network__readout--out');
+
+        networkSwitchTimer = setTimeout(() => {
+            readout.classList.remove('nx-network__readout--out');
+            readout.classList.add('nx-network__readout--in-start');
+            applyCopy();
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    readout.classList.remove('nx-network__readout--in-start');
+                });
+            });
+        }, 160);
+    }
+
+    // Clear active node & chip highlight and optionally restore Overview text
+    function collapseAllNodes(restoreOverview = false) {
+        if (activeFeatureId) {
+            const prevNode   = document.getElementById(`node_${activeFeatureId}`);
+            const prevChip   = document.getElementById(`chip_${activeFeatureId}`);
+            const prevThread = document.getElementById(`thread_${activeFeatureId}`);
+            if (prevNode) prevNode.classList.remove('nx-node--active');
+            if (prevChip) {
+                prevChip.classList.remove('nx-net-chip--active');
+                prevChip.setAttribute('aria-selected', 'false');
+            }
+            if (prevThread) {
+                const isCore = prevNode?.classList.contains('nx-node--core');
+                prevThread.setAttribute('stroke', isCore ? 'rgba(0,229,255,0.12)' : 'rgba(139,92,246,0.12)');
+                prevThread.setAttribute('stroke-width', '1');
+                prevThread.style.filter = 'none';
+            }
+            activeFeatureId = null;
+        }
+        if (restoreOverview) {
+            switchLeftReadout(NETWORK_OVERVIEW);
+        }
+    }
+
+    // Activate feature node, fire Nexa Core pulse, and switch Left-Hand readout text
+    function selectFeatureNode(featId, coord, opts = {}) {
+        if (activeFeatureId === featId && !opts.forceSelect) {
+            collapseAllNodes(true);
+            return;
+        }
+
+        collapseAllNodes(false);
         activeFeatureId = featId;
 
-        const pulseEl   = document.getElementById(`pulse_${featId}`);
-        const threadEl  = document.getElementById(`thread_${featId}`);
-        const nodeEl    = document.getElementById(`node_${featId}`);
-        const emitter   = document.getElementById('pulseEmitter');
+        const feat     = coord.feat;
+        const isCore   = feat.type === 'core';
+        const pulseEl  = document.getElementById(`pulse_${featId}`);
+        const threadEl = document.getElementById(`thread_${featId}`);
+        const nodeEl   = document.getElementById(`node_${featId}`);
+        const chipEl   = document.getElementById(`chip_${featId}`);
+        const emitter  = document.getElementById('pulseEmitter');
         if (!nodeEl || !pulseEl) return;
 
-        // Emitter ripple at center Nexa
+        nodeEl.classList.add('nx-node--active');
+        if (chipEl) {
+            chipEl.classList.add('nx-net-chip--active');
+            chipEl.setAttribute('aria-selected', 'true');
+        }
+
+        const numStr = String(coord.index + 1).padStart(2, '0');
+        switchLeftReadout({
+            eyebrow:  `03 // CAPABILITY ${numStr} OF ${FEATURES.length}`,
+            pill:     isCore ? 'CORE CAPABILITY' : 'SUPPORTING MODULE',
+            pillType: feat.type,
+            title:    feat.title,
+            desc:     feat.desc,
+            status:   `Active node ${numStr} of ${FEATURES.length}`
+        });
+
         if (emitter) {
             gsap.fromTo(emitter,
                 { opacity: 1, scale: 1 },
-                { opacity: 0, scale: 1.8, duration: 0.5, ease: 'power2.out' }
+                { opacity: 0, scale: 1.65, duration: 0.5, ease: 'power2.out' }
             );
         }
 
-        // 0.0s – 0.45s: NEXA LIFE PULSE travels from Nexa Core to selected node
-        const cx = 500;
-        const cy = 350;
-
         if (threadEl) {
+            threadEl.setAttribute('stroke', isCore ? 'rgba(0,229,255,0.7)' : 'rgba(139,92,246,0.75)');
             threadEl.setAttribute('stroke-width', '2');
-            threadEl.style.filter = 'drop-shadow(0 0 6px rgba(0,229,255,0.4))';
+            threadEl.style.filter = isCore ? 'drop-shadow(0 0 6px rgba(0,229,255,0.45))' : 'drop-shadow(0 0 6px rgba(139,92,246,0.5))';
         }
 
         gsap.fromTo(pulseEl,
-            { cx: cx, cy: cy, opacity: 1, r: 4 },
+            { cx: 310, cy: 310, opacity: 1, r: 4 },
             {
                 cx: coord.x,
                 cy: coord.y,
                 duration: 0.42,
                 ease: 'power2.inOut',
-                onComplete: () => {
-                    // Node receives pulse
-                    gsap.to(pulseEl, { opacity: 0, duration: 0.2 });
-
-                    // 0.45s – 0.70s: Node activates with tactile scale micro-interaction
-                    gsap.fromTo(nodeEl,
-                        { scale: 1.0 },
-                        { scale: 1.08, duration: 0.15, yoyo: true, repeat: 1, ease: 'power2.out' }
-                    );
-
-                    // 0.70s – 1.0s: Icon transforms into compact capsule
-                    nodeEl.classList.add('nx-node--active');
-                }
+                onComplete: () => gsap.to(pulseEl, { opacity: 0, duration: 0.25 })
             }
         );
     }
@@ -1332,7 +1450,7 @@
         document.querySelectorAll('.nx-section').forEach(section => {
             const lead  = section.querySelector('.nx-section-lead');
 
-            if (lead) {
+            if (lead && !lead.classList.contains('nx-network__desc')) {
                 const tl = gsap.timeline({
                     scrollTrigger: {
                         trigger: section,

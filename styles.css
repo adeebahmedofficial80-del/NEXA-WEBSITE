@@ -450,7 +450,7 @@ ul { list-style: none; }
 }
 
 /* ================================================================
-   SECTION 03: PRODUCT-CENTERED FEATURE NETWORK
+   SECTION 03: PRODUCT-CENTERED FEATURE NETWORK (Features 10 Split)
    ================================================================ */
 .nx-network {
     background: #06090E;
@@ -458,18 +458,233 @@ ul { list-style: none; }
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     overflow: hidden;
     position: relative;
 }
-.nx-network__header { text-align: center; max-width: 760px; margin-bottom: 40px; }
-.nx-network__stage {
-    position: relative;
+.nx-network__layout {
     width: 100%;
-    max-width: 1100px;
-    height: 700px;
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(320px, 0.92fr) minmax(360px, 1.08fr);
+    gap: 56px;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+}
+.nx-network__left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+}
+.nx-network__eyebrow-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+.nx-network__eyebrow-row .nx-label {
+    margin-bottom: 0;
+}
+.nx-network__type-pill {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(226, 232, 240, 0.78);
+    transition: all 0.3s ease;
+}
+.nx-network__type-pill--core {
+    background: rgba(0, 229, 255, 0.08);
+    border-color: rgba(0, 229, 255, 0.35);
+    color: var(--nexa-cyan);
+}
+.nx-network__type-pill--supporting {
+    background: rgba(139, 92, 246, 0.1);
+    border-color: rgba(139, 92, 246, 0.38);
+    color: #C4B5FD;
+}
+.nx-network__readout {
+    width: 100%;
+    transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.34s ease;
+    will-change: opacity, transform, filter;
+}
+.nx-network__readout--out {
+    opacity: 0;
+    transform: translateY(-10px);
+    filter: blur(6px);
+    transition-duration: 0.16s;
+}
+.nx-network__readout--in-start {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+    transition: none;
+}
+.nx-network__title {
+    text-align: left;
+    font-size: clamp(32px, 3.8vw, 46px);
+    line-height: 1.12;
+    margin: 0 0 16px;
+}
+.nx-network__desc {
+    text-align: left;
+    font-size: 16px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.68);
+    margin: 0 0 28px;
+    max-width: 520px;
+    min-height: 3.3em;
+}
+.nx-network__meta-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+.nx-network__action-btn {
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: #F8FAFC;
+    color: #05070A;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.nx-network__action-btn:hover {
+    background: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(255, 255, 255, 0.16);
+}
+.nx-network__reset-btn {
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.nx-network__reset-btn:hover {
+    border-color: rgba(0, 229, 255, 0.45);
+    color: #FFFFFF;
+}
+.nx-network__status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+/* Interactive Left-Hand Capability Selector Chips */
+.nx-network__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+}
+.nx-net-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: rgba(13, 17, 23, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+.nx-net-chip svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    opacity: 0.78;
+}
+.nx-net-chip:hover {
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.26);
+    background: rgba(20, 26, 36, 0.92);
+}
+.nx-net-chip--core.nx-net-chip--active {
+    color: #FFFFFF;
+    background: rgba(0, 229, 255, 0.12);
+    border-color: rgba(0, 229, 255, 0.55);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.16);
+}
+.nx-net-chip--core.nx-net-chip--active svg {
+    color: var(--nexa-cyan);
+    opacity: 1;
+}
+.nx-net-chip--supporting.nx-net-chip--active {
+    color: #FFFFFF;
+    background: rgba(139, 92, 246, 0.14);
+    border-color: rgba(139, 92, 246, 0.58);
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.18);
+}
+.nx-net-chip--supporting.nx-net-chip--active svg {
+    color: #A78BFA;
+    opacity: 1;
+}
+
+/* Right Column: Features 10 Orbital Stage */
+.nx-network__right {
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+}
+.nx-network__stage {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.nx-network__ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+}
+.nx-network__ring--inner {
+    width: 50%;
+    height: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.nx-network__ring--outer {
+    width: 83.87%;
+    height: 83.87%;
+    border: 1px solid rgba(255, 255, 255, 0.06);
 }
 .nx-network__svg {
     position: absolute;
@@ -480,7 +695,7 @@ ul { list-style: none; }
     z-index: 2;
 }
 
-/* Central Nexa Intelligence Node */
+/* Central Nexa Intelligence Hub Tile */
 .nx-network__center {
     position: absolute;
     top: 50%;
@@ -494,175 +709,160 @@ ul { list-style: none; }
 }
 .nx-network__center-halo {
     position: absolute;
-    width: 220px;
-    height: 220px;
+    width: 170px;
+    height: 170px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -58%);
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(0,229,255,0.16) 0%, rgba(59,130,246,0.06) 45%, transparent 70%);
+    background: radial-gradient(circle, rgba(0,229,255,0.13) 0%, rgba(59,130,246,0.05) 45%, transparent 72%);
     animation: haloBreathe 4s ease-in-out infinite;
 }
 @keyframes haloBreathe {
-    0%, 100% { transform: scale(0.95); opacity: 0.7; }
-    50%      { transform: scale(1.15); opacity: 1; }
+    0%, 100% { transform: translate(-50%, -58%) scale(0.95); opacity: 0.7; }
+    50%      { transform: translate(-50%, -58%) scale(1.12); opacity: 1; }
 }
 .nx-network__center-core {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    background: rgba(13,17,23,0.9);
-    border: 1px solid rgba(0,229,255,0.4);
-    box-shadow: 0 0 35px rgba(0,229,255,0.25), inset 0 0 20px rgba(0,229,255,0.12);
+    width: 96px;
+    height: 96px;
+    border-radius: 22px;
+    background: #0C1017;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
 }
 .nx-network__center-img {
-    width: 80px;
-    height: 80px;
+    width: 66px;
+    height: 66px;
     object-fit: contain;
-    filter: drop-shadow(0 0 10px rgba(0,229,255,0.4));
+    filter: drop-shadow(0 0 12px rgba(0,229,255,0.32));
 }
 .nx-network__pulse-emitter {
     position: absolute;
     inset: -6px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(0,229,255,0.3);
+    border-radius: 26px;
+    border: 1.5px solid rgba(0,229,255,0.35);
     opacity: 0;
 }
 .nx-network__center-tag {
-    margin-top: 10px;
+    margin-top: 8px;
     font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    color: var(--nexa-cyan);
-    background: rgba(0,229,255,0.06);
-    border: 1px solid rgba(0,229,255,0.2);
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    color: rgba(255, 255, 255, 0.65);
+    background: #06090E;
+    padding: 2px 8px;
     border-radius: 999px;
-    padding: 3px 10px;
 }
 
-/* Feature Nodes Layer */
+/* Orbiting Rounded-Square Capability Tiles (No Popup Capsules) */
 .nx-network__nodes {
     position: absolute;
     inset: 0;
     z-index: 5;
     pointer-events: none;
 }
-
-/* Base Feature Node */
 .nx-node {
     position: absolute;
     pointer-events: auto;
     cursor: pointer;
     transform: translate(-50%, -50%);
-    transition: transform 0.3s var(--ease-out);
-    z-index: 6;
-}
-.nx-node:hover { transform: translate(-50%, -50%) scale(1.05); }
-
-/* Node Capsule */
-.nx-node__capsule {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 10px;
-    background: rgba(13,17,23,0.85);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 999px;
-    padding: 6px;
-    backdrop-filter: blur(12px);
-    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-    transition: all 0.35s var(--ease-out);
-    max-width: 44px;
-    overflow: hidden;
-    white-space: nowrap;
+    gap: 5px;
+    z-index: 6;
+    transition: transform 0.25s var(--ease-out);
 }
-
-/* Icon Shell */
-.nx-node__icon-shell {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
+.nx-node:hover {
+    transform: translate(-50%, -50%) scale(1.08);
+    z-index: 15;
+}
+.nx-node__tile {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #0D121A;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+    transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.28s ease, color 0.25s ease;
 }
-.nx-node--core .nx-node__icon-shell {
-    background: rgba(0,229,255,0.08);
-    color: var(--nexa-cyan);
-    border: 1px solid rgba(0,229,255,0.25);
+.nx-node--core .nx-node__tile {
+    color: rgba(125, 211, 252, 0.9);
 }
-.nx-node--supporting .nx-node__icon-shell {
-    background: rgba(139,92,246,0.08);
-    color: var(--nexa-violet);
-    border: 1px solid rgba(139,92,246,0.25);
+.nx-node--supporting .nx-node__tile {
+    color: rgba(196, 181, 253, 0.88);
 }
-
-.nx-node:hover .nx-node__capsule {
-    border-color: rgba(0,229,255,0.4);
-    box-shadow: 0 0 20px rgba(0,229,255,0.2);
+.nx-node:hover .nx-node__tile {
+    border-color: rgba(255, 255, 255, 0.35);
+    background: #131B27;
 }
-
-/* Active / Selected Node State */
+.nx-node__short {
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    color: rgba(255, 255, 255, 0.48);
+    background: rgba(6, 9, 14, 0.85);
+    padding: 1px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: color 0.25s ease;
+}
 .nx-node--active {
     z-index: 20;
-    transform: translate(-50%, -50%) scale(1.04);
+    transform: translate(-50%, -50%) scale(1.12);
 }
-.nx-node--active .nx-node__capsule {
-    max-width: 340px;
-    border-radius: var(--radius-md);
-    padding: 12px 18px;
-    white-space: normal;
-    background: rgba(13,17,23,0.96);
+.nx-node--core.nx-node--active .nx-node__tile {
     border-color: var(--nexa-cyan);
-    box-shadow: 0 10px 40px rgba(0,229,255,0.28), inset 0 0 20px rgba(0,229,255,0.06);
+    background: #0D1C28;
+    color: #FFFFFF;
+    box-shadow: 0 0 24px rgba(0, 229, 255, 0.42), inset 0 0 12px rgba(0, 229, 255, 0.14);
 }
-.nx-node--active.nx-node--supporting .nx-node__capsule {
+.nx-node--supporting.nx-node--active .nx-node__tile {
     border-color: var(--nexa-violet);
-    box-shadow: 0 10px 40px rgba(139,92,246,0.28), inset 0 0 20px rgba(139,92,246,0.06);
+    background: #17122B;
+    color: #FFFFFF;
+    box-shadow: 0 0 24px rgba(139, 92, 246, 0.45), inset 0 0 12px rgba(139, 92, 246, 0.16);
 }
-.nx-node--active .nx-node__icon-shell {
-    box-shadow: 0 0 16px var(--nexa-cyan);
-}
-.nx-node--active.nx-node--supporting .nx-node__icon-shell {
-    box-shadow: 0 0 16px var(--nexa-violet);
-}
-
-/* Info revealed on selection */
-.nx-node__info {
-    display: none;
-    flex-direction: column;
-    gap: 3px;
-}
-.nx-node--active .nx-node__info { display: flex; }
-.nx-node__title {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: var(--white-2);
-}
-.nx-node__desc {
-    font-size: 12px;
-    line-height: 1.45;
-    color: rgba(255,255,255,0.65);
+.nx-node--active .nx-node__short {
+    color: #FFFFFF;
+    font-weight: 600;
 }
 
-.nx-network__hint {
-    margin-top: 24px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: rgba(255,255,255,0.4);
-    letter-spacing: 0.5px;
+@media (max-width: 992px) {
+    .nx-network__layout {
+        grid-template-columns: 1fr;
+        gap: 44px;
+    }
+    .nx-network__stage {
+        max-width: min(500px, 92vw);
+    }
 }
-.nx-network__hint-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--nexa-cyan);
-    animation: statusPulse 2s infinite;
+@media (max-width: 540px) {
+    .nx-node__tile {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+    }
+    .nx-node__short {
+        font-size: 8.5px;
+    }
+    .nx-network__center-core {
+        width: 78px;
+        height: 78px;
+        border-radius: 18px;
+    }
+    .nx-network__center-img {
+        width: 52px;
+        height: 52px;
+    }
 }
 
 /* ── Section 04: COMMAND EXPERIENCE ─────────────────────────────── */

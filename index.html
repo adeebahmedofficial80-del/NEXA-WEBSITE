@@ -205,40 +205,63 @@
 
         <!-- ================================================
              SECTION 03: PRODUCT-CENTERED FEATURE NETWORK
-             (Central Nexa device + Core & Supporting Nodes + Life Pulse)
+             (Features 10 Split Layout: Left Interactive Readout + Right Orbital Constellation)
              ================================================ -->
         <section class="nx-section nx-network" id="featureNetworkSection">
-            <div class="nx-network__header">
-                <span class="nx-label">03 // LIVING INTELLIGENCE SYSTEM</span>
-                <h2 class="nx-section-title">The Nexa Capability Constellation.</h2>
-                <p class="nx-section-lead">Nexa is the central intelligence. Features radiate through animated neural threads. Click any node to trigger the Nexa life pulse.</p>
-            </div>
-
-            <div class="nx-network__stage" id="networkStage">
-                <!-- SVG Neural Thread Layer -->
-                <svg class="nx-network__svg" id="networkSvg" viewBox="0 0 1000 700" preserveAspectRatio="none">
-                    <!-- Segmented technological threads & pulses rendered dynamically via JS -->
-                </svg>
-
-                <!-- Central Nexa Intelligence Node -->
-                <div class="nx-network__center" id="networkCenterNode">
-                    <div class="nx-network__center-halo"></div>
-                    <div class="nx-network__center-core">
-                        <img src="assets/device/ChatGPT Image Aug 12, 2026, 08_05_02 AM.png" alt="Nexa Central Core" class="nx-network__center-img">
-                        <div class="nx-network__pulse-emitter" id="pulseEmitter"></div>
+            <div class="nx-network__layout">
+                <!-- Left Column: Feature Readout + Left-Hand Interactive Controls -->
+                <div class="nx-network__left">
+                    <div class="nx-network__eyebrow-row">
+                        <span class="nx-label" id="networkEyebrow">03 // LIVING INTELLIGENCE SYSTEM</span>
+                        <span class="nx-network__type-pill" id="networkTypePill">15-NODE CONSTELLATION</span>
                     </div>
-                    <span class="nx-network__center-tag">NEXA CORE</span>
+
+                    <div class="nx-network__readout" id="networkReadout" aria-live="polite">
+                        <h2 class="nx-section-title nx-network__title" id="networkTitle">The Nexa Capability Constellation.</h2>
+                        <p class="nx-section-lead nx-network__desc" id="networkDesc">Nexa is the central intelligence. Features radiate through animated neural threads. Select any capability on either side to inspect it.</p>
+                    </div>
+
+                    <div class="nx-network__meta-bar">
+                        <button type="button" class="nx-network__action-btn" id="networkActionBtn">Explore Next Node &rarr;</button>
+                        <button type="button" class="nx-network__reset-btn" id="networkResetBtn" hidden>Overview</button>
+                        <div class="nx-network__status-chip">
+                            <span class="nx-status-dot nx-status-dot--sm"></span>
+                            <span id="networkStatusCount">15 capabilities active</span>
+                        </div>
+                    </div>
+
+                    <div class="nx-network__chips" id="networkLeftChips" role="tablist" aria-label="Select Nexa Capability">
+                        <!-- Interactive capability pills populated dynamically via JS -->
+                    </div>
                 </div>
 
-                <!-- Feature Nodes Container (Positioned radially around Nexa) -->
-                <div class="nx-network__nodes" id="networkNodesContainer">
-                    <!-- Nodes injected dynamically with clean minimal SVG icons -->
-                </div>
-            </div>
+                <!-- Right Column: Clean Orbital Constellation (No Popup Overlays) -->
+                <div class="nx-network__right">
+                    <div class="nx-network__stage" id="networkStage">
+                        <div class="nx-network__ring nx-network__ring--outer" aria-hidden="true"></div>
+                        <div class="nx-network__ring nx-network__ring--inner" aria-hidden="true"></div>
 
-            <div class="nx-network__hint">
-                <span class="nx-network__hint-dot"></span>
-                <span>Select any of the 15 capability nodes above to route an intelligence pulse &mdash; or inspect the full audited inventory below</span>
+                        <!-- SVG Neural Thread Layer -->
+                        <svg class="nx-network__svg" id="networkSvg" viewBox="0 0 620 620" preserveAspectRatio="xMidYMid meet">
+                            <!-- Radial threads & travelling energy pulses rendered dynamically via JS -->
+                        </svg>
+
+                        <!-- Central Nexa Intelligence Hub -->
+                        <div class="nx-network__center" id="networkCenterNode">
+                            <div class="nx-network__center-halo"></div>
+                            <div class="nx-network__center-core">
+                                <img src="assets/device/ChatGPT Image Aug 12, 2026, 08_05_02 AM.png" alt="Nexa Central Core" class="nx-network__center-img">
+                                <div class="nx-network__pulse-emitter" id="pulseEmitter"></div>
+                            </div>
+                            <span class="nx-network__center-tag">NEXA CORE</span>
+                        </div>
+
+                        <!-- Orbiting Capability Tiles Container -->
+                        <div class="nx-network__nodes" id="networkNodesContainer">
+                            <!-- 7 inner + 8 outer orbital icon tiles injected dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Complete Ecosystem Inventory & Emotion Lighting Matrix -->
