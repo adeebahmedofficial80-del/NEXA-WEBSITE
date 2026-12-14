@@ -1608,36 +1608,17 @@
     }
 
     // ============================================================
-    // SECTION 04: COMMAND DEMONSTRATION & SFX ROOM AUTOMATION
+    // SECTION 04: COMMAND DEMONSTRATION & DOUBLE-BUFFERED SEAMLESS SWAP
     // ============================================================
-    let commandHoldPreloader = null;
-    let commandEndedTimer    = null;
+    let activeCommandVideo  = null;
+    let standbyCommandVideo = null;
+    let commandSwapToken    = 0;
 
-    function captureHoldFrame() {
-        const video = document.getElementById('nexaVideo');
-        const hold  = document.getElementById('nexaHoldCanvas');
-        if (!video || !hold || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return false;
-        try {
-            hold.width  = video.videoWidth;
-            hold.height = video.videoHeight;
-            const ctx = hold.getContext('2d');
-            if (!ctx) return false;
-            ctx.drawImage(video, 0, 0, hold.width, hold.height);
-            hold.classList.add('nx-video-hold--visible');
-            return true;
-        } catch (_) {
-            return false;
-        }
-    }
+    function prebufferStandbyVideo(idx) {
+        if (!standbyCommandVideo || idx < 0 || idx >= COMMANDS.length) return;
+        const cmd = COMMANDS[idx];
+        const href = VIDEOS_PATH + cmd.src;
 
-    function hideHoldFrame() {
-        const hold = document.getElementById('nexaHoldCanvas');
-        if (hold) hold.classList.remove('nx-video-hold--visible');
-    }
-
-    function preloadNextCommandVideo(idx) {
-        if (idx < 0 || idx >= COMMANDS.length) return;
-        const href = VIDEOS_PATH + COMMANDS[idx].src;
         if (!preloadedVideoHints.has(href)) {
             preloadedVideoHints.add(href);
             const link = document.createElement('link');
@@ -1646,14 +1627,14 @@
             link.href  = href;
             document.head.appendChild(link);
         }
-        if (!commandHoldPreloader) {
-            commandHoldPreloader = document.createElement('video');
-            commandHoldPreloader.muted = true;
-            commandHoldPreloader.preload = 'auto';
-        }
-        if (!commandHoldPreloader.src.endsWith(COMMANDS[idx].src)) {
-            commandHoldPreloader.src = href;
-            try { commandHoldPreloader.load(); } catch (_) {}
+
+        const currentStandbySrc = standbyCommandVideo.currentSrc || standbyCommandVideo.getAttribute('src') || '';
+        if (!currentStandbySrc.endsWith(cmd.src)) {
+            standbyCommandVideo.pause();
+            standbyCommandVideo.removeAttribute('poster');
+            standbyCommandVideo.src = href;
+            standbyCommandVideo.preload = 'auto';
+            try { standbyCommandVideo.load(); } catch (_) {}
         }
     }
 
@@ -1715,11 +1696,15 @@
     }
 
     function initCommandExperience() {
-        const video        = document.getElementById('nexaVideo');
+        const videoA       = document.getElementById('nexaVideo');
+        const videoB       = document.getElementById('nexaVideoB');
         const commandBtn   = document.getElementById('commandBtn');
         const resetBtn     = document.getElementById('videoResetBtn');
         const scenariosBar = document.getElementById('commandScenariosBar');
-        if (!video || !commandBtn) return;
+        if (!videoA || !commandBtn) return;
+
+        activeCommandVideo  = videoA;
+        standbyCommandVideo = videoB || null;
 
         if (!commandBtn.querySelector('.nx-command-btn__label')) {
             commandBtn.innerHTML =
@@ -1746,10 +1731,6 @@
                 `;
                 chip.addEventListener('click', () => {
                     AudioController.play('act');
-                    if (commandEndedTimer) {
-                        clearTimeout(commandEndedTimer);
-                        commandEndedTimer = null;
-                    }
                     commandPlaying = false;
                     updateCommandUI(idx);
                     handleCommandPress();
@@ -1758,51 +1739,63 @@
             });
         }
 
+        [videoA, videoB].forEach(el => {
+            if (!el) return;
+            el.addEventListener('ended', () => {
+                if (el === activeCommandVideo) onVideoEnded();
+            });
+        });
+
         loadCommand(0);
 
         commandBtn.addEventListener('click', handleCommandPress);
         if (resetBtn) resetBtn.addEventListener('click', resetCommandExperience);
-
-        video.addEventListener('ended', onVideoEnded);
     }
 
     function loadCommand(index) {
-        const video = document.getElementById('nexaVideo');
-        if (!video) return;
+        const videoA = document.getElementById('nexaVideo');
+        const videoB = document.getElementById('nexaVideoB');
+        if (!videoA) return;
 
-        if (commandEndedTimer) {
-            clearTimeout(commandEndedTimer);
-            commandEndedTimer = null;
-        }
+        commandSwapToken++;
         commandPlaying = false;
         updateCommandUI(index);
 
+        activeCommandVideo  = videoA;
+        standbyCommandVideo = videoB || null;
+
+        videoA.classList.add('nx-video--active');
+        videoA.classList.remove('nx-video--standby');
+        if (videoB) {
+            videoB.pause();
+            videoB.classList.add('nx-video--standby');
+            videoB.classList.remove('nx-video--active');
+        }
+
         if (index < COMMANDS.length) {
             const cmd = COMMANDS[index];
-            hideHoldFrame();
-            video.poster = cmd.preview || 'assets/room-base/00.png';
-            video.src = VIDEOS_PATH + cmd.src;
-            video.load();
-            video.pause();
-            preloadNextCommandVideo(index + 1);
+            videoA.poster = cmd.preview || 'assets/room-base/00.png';
+            videoA.src = VIDEOS_PATH + cmd.src;
+            videoA.preload = 'auto';
+            videoA.load();
+            videoA.pause();
+            prebufferStandbyVideo(index + 1);
         }
     }
 
     function handleCommandPress() {
         if (commandPlaying || commandComplete) return;
-        if (commandEndedTimer) {
-            clearTimeout(commandEndedTimer);
-            commandEndedTimer = null;
-        }
 
-        const video        = document.getElementById('nexaVideo');
+        const videoA       = document.getElementById('nexaVideo');
         const commandBtn   = document.getElementById('commandBtn');
         const roomStatus   = document.getElementById('roomStatusText');
         const sfxIndicator = document.getElementById('sfxIndicator');
         const sfxLabel     = document.getElementById('sfxLabel');
-        if (!video) return;
+        if (!videoA) return;
+        if (!activeCommandVideo) activeCommandVideo = videoA;
 
-        const cmd = COMMANDS[currentCommandIndex];
+        const targetIndex = currentCommandIndex;
+        const cmd = COMMANDS[targetIndex];
         if (!cmd) return;
 
         // Play 02.mp3 Voice Chime & duck ambient music cleanly
@@ -1816,12 +1809,9 @@
             }, 300);
         }
 
-        // Show SFX Wave Indicator
         if (sfxIndicator) {
             sfxIndicator.classList.add('nx-sfx-badge--active');
-            if (sfxLabel) {
-                sfxLabel.textContent = `Acoustic SFX: ${cmd.tag} Active`;
-            }
+            if (sfxLabel) sfxLabel.textContent = `Acoustic SFX: ${cmd.tag} Active`;
         }
 
         if (roomStatus) {
@@ -1829,6 +1819,7 @@
         }
 
         commandPlaying = true;
+        const myToken = ++commandSwapToken;
 
         if (commandBtn) {
             gsap.to(commandBtn, {
@@ -1837,19 +1828,17 @@
             });
         }
 
-        preloadNextCommandVideo(currentCommandIndex + 1);
-
-        // Preserve visible ending frame of prior scenario seamlessly until next scenario renders frame 1
         const targetSrc = VIDEOS_PATH + cmd.src;
-        const alreadyLoaded = (video.currentSrc || video.src || '').endsWith(cmd.src);
+        const activeSrc = activeCommandVideo.currentSrc || activeCommandVideo.getAttribute('src') || '';
 
-        if (alreadyLoaded) {
-            hideHoldFrame();
-            video.removeAttribute('poster');
-            if (video.ended || video.currentTime > 0) {
-                try { video.currentTime = 0; } catch (_) {}
+        // Same clip already in top layer (e.g., Scenario 01 ready state or re-running active clip)
+        if (activeSrc.endsWith(cmd.src)) {
+            activeCommandVideo.removeAttribute('poster');
+            if (activeCommandVideo.ended || activeCommandVideo.currentTime > 0.05) {
+                try { activeCommandVideo.currentTime = 0; } catch (_) {}
             }
-            video.play().catch(err => {
+            prebufferStandbyVideo(targetIndex + 1);
+            activeCommandVideo.play().catch(err => {
                 console.warn('[Nexa Command] Video play error:', err);
                 commandPlaying = false;
                 AudioController.setBgmDuck(false);
@@ -1857,36 +1846,79 @@
             return;
         }
 
-        captureHoldFrame();
-        video.removeAttribute('poster');
+        // Single-video fallback if standby node unavailable
+        if (!standbyCommandVideo) {
+            activeCommandVideo.removeAttribute('poster');
+            activeCommandVideo.src = targetSrc;
+            activeCommandVideo.load();
+            activeCommandVideo.play().catch(() => {
+                commandPlaying = false;
+                AudioController.setBgmDuck(false);
+            });
+            return;
+        }
 
-        let revealed = false;
-        const revealNewVideo = () => {
-            if (revealed) return;
-            revealed = true;
-            video.removeEventListener('timeupdate', onFirstFrame);
-            video.removeEventListener('playing', onPlayingFallback);
-            requestAnimationFrame(hideHoldFrame);
-        };
-        const onFirstFrame = () => {
-            if (video.readyState >= 2 && video.currentTime > 0.01) {
-                revealNewVideo();
+        // True A/B Ping-Pong Double Buffer:
+        // Active slot remains frozen on Scenario N's exact ending frame at z-index: 2
+        // until standby slot renders its first actual GPU frame of Scenario N+1!
+        const nextPlayer = standbyCommandVideo;
+        const prevPlayer = activeCommandVideo;
+        const standbySrc = nextPlayer.currentSrc || nextPlayer.getAttribute('src') || '';
+
+        nextPlayer.removeAttribute('poster');
+        if (standbySrc.endsWith(cmd.src) && nextPlayer.readyState >= 2) {
+            if (nextPlayer.currentTime > 0.05 || nextPlayer.ended) {
+                try { nextPlayer.currentTime = 0; } catch (_) {}
             }
-        };
-        const onPlayingFallback = () => {
-            if (video.readyState >= 3) {
-                revealNewVideo();
-            }
+        } else {
+            nextPlayer.src = targetSrc;
+            nextPlayer.preload = 'auto';
+            nextPlayer.load();
+        }
+
+        let swapped = false;
+        const performSwap = () => {
+            if (swapped || myToken !== commandSwapToken) return;
+            swapped = true;
+
+            nextPlayer.classList.add('nx-video--active');
+            nextPlayer.classList.remove('nx-video--standby');
+            prevPlayer.classList.add('nx-video--standby');
+            prevPlayer.classList.remove('nx-video--active');
+
+            try { prevPlayer.pause(); } catch (_) {}
+
+            activeCommandVideo  = nextPlayer;
+            standbyCommandVideo = prevPlayer;
+
+            // Quietly pre-decode the subsequent clip into the now-hidden standby buffer
+            setTimeout(() => {
+                if (myToken === commandSwapToken) {
+                    prebufferStandbyVideo(targetIndex + 1);
+                }
+            }, 120);
         };
 
-        video.addEventListener('timeupdate', onFirstFrame);
-        video.addEventListener('playing', onPlayingFallback);
+        // Wait for genuine GPU frame presentation before swapping layers -> zero black flash
+        if (typeof nextPlayer.requestVideoFrameCallback === 'function') {
+            nextPlayer.requestVideoFrameCallback(() => {
+                if (!swapped && myToken === commandSwapToken) {
+                    performSwap();
+                }
+            });
+        } else {
+            const onFallbackFrame = () => {
+                if (nextPlayer.readyState >= 3 && !nextPlayer.paused) {
+                    requestAnimationFrame(() => requestAnimationFrame(performSwap));
+                }
+            };
+            nextPlayer.addEventListener('timeupdate', onFallbackFrame, { once: true });
+            nextPlayer.addEventListener('playing', onFallbackFrame, { once: true });
+        }
 
-        video.src = targetSrc;
-        video.load();
-        video.play().catch(err => {
+        nextPlayer.play().catch(err => {
             console.warn('[Nexa Command] Video play error:', err);
-            revealNewVideo();
+            performSwap();
             commandPlaying = false;
             AudioController.setBgmDuck(false);
         });
@@ -1896,12 +1928,10 @@
         AudioController.setBgmDuck(false);
         commandPlaying = false;
 
-        // Lock exact final frame of this scenario visibly inside player — never reset back to 00.png
-        captureHoldFrame();
-        const video = document.getElementById('nexaVideo');
-        if (video) {
-            video.pause();
-            video.removeAttribute('poster');
+        // Leave activeCommandVideo paused on its exact ending frame at z-index: 2
+        if (activeCommandVideo) {
+            try { activeCommandVideo.pause(); } catch (_) {}
+            activeCommandVideo.removeAttribute('poster');
         }
 
         const sfxIndicator = document.getElementById('sfxIndicator');
@@ -1914,21 +1944,22 @@
         }
 
         const nextIndex = currentCommandIndex + 1;
-        preloadNextCommandVideo(nextIndex);
+        prebufferStandbyVideo(nextIndex);
         updateCommandUI(nextIndex, { keepStatus: true });
     }
 
     function resetCommandExperience() {
         AudioController.setBgmDuck(false);
         AudioController.play('act');
-        if (commandEndedTimer) {
-            clearTimeout(commandEndedTimer);
-            commandEndedTimer = null;
+        const videoA = document.getElementById('nexaVideo');
+        const videoB = document.getElementById('nexaVideoB');
+        if (videoA) {
+            videoA.pause();
+            try { videoA.currentTime = 0; } catch (_) {}
         }
-        const video = document.getElementById('nexaVideo');
-        if (video) {
-            video.pause();
-            try { video.currentTime = 0; } catch (_) {}
+        if (videoB) {
+            videoB.pause();
+            try { videoB.currentTime = 0; } catch (_) {}
         }
         loadCommand(0);
     }

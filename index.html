@@ -533,13 +533,21 @@
                     <div class="nx-video-player" id="nexaVideoPlayer">
                         <video
                             id="nexaVideo"
-                            class="nx-video"
+                            class="nx-video nx-video--active"
                             playsinline
-                            preload="metadata"
+                            muted
+                            preload="auto"
                             poster="assets/room-base/00.png"
                             aria-label="Nexa AI Room Demonstration"
                         ></video>
-                        <canvas id="nexaHoldCanvas" class="nx-video-hold" aria-hidden="true"></canvas>
+                        <video
+                            id="nexaVideoB"
+                            class="nx-video nx-video--standby"
+                            playsinline
+                            muted
+                            preload="auto"
+                            aria-hidden="true"
+                        ></video>
                         <!-- Single Right-side Reset Icon Button -->
                         <button class="nx-video-reset" id="videoResetBtn" title="Reset demonstration" aria-label="Reset to beginning">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
