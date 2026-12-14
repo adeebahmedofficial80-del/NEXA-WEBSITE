@@ -76,7 +76,7 @@
         bindAutoplayUnlock() {
             if (this._onFirstGesture) return;
             const onFirstGesture = (e) => {
-                if (e && e.target && e.target.closest && e.target.closest('#globalSoundToggle, #mobileSoundToggle, #commandSoundToggle')) {
+                if (e && e.target && e.target.closest && e.target.closest('#globalSoundToggle, #mobileSoundToggle')) {
                     return;
                 }
                 if (!this.muted && this.bgm && this.bgm.paused) {
@@ -197,13 +197,6 @@
             if (navBtn) navBtn.classList.toggle('nx-nav__sound-btn--muted', isM);
             if (navIcon) navIcon.textContent = isM ? '🔇' : '🔊';
             if (navText) navText.textContent = isM ? 'SOUND OFF' : 'SOUND ON';
-
-            const cmdBtn = document.getElementById('commandSoundToggle');
-            const cmdIcon = document.getElementById('cmdSoundIcon');
-            const cmdLabel = document.getElementById('cmdSoundLabel');
-            if (cmdBtn) cmdBtn.classList.toggle('nx-sound-toggle-btn--muted', isM);
-            if (cmdIcon) cmdIcon.textContent = isM ? '🔇' : '🔊';
-            if (cmdLabel) cmdLabel.textContent = isM ? 'Audio: OFF' : 'Audio: ON';
 
             const mobIcon = document.getElementById('mobileSoundIcon');
             const mobText = document.getElementById('mobileSoundText');
@@ -455,7 +448,7 @@
     function bootOfficialSite(opts = {}) {
         document.documentElement.classList.remove('nx-has-intro');
         const introOverlay = document.getElementById('introOverlay');
-        if (introOverlay && !opts.keepOverlayDuringFade) {
+        if (introOverlay) {
             introOverlay.style.display = 'none';
         }
 
@@ -477,7 +470,7 @@
 
         const w = window.innerWidth;
         const h = window.innerHeight;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -485,27 +478,27 @@
         const cx = w * 0.5;
         const cy = h * 0.5;
         const palette = ['#00E5FF', '#3B82F6', '#8B5CF6', '#F8FAFC', '#F5B94C'];
-        const particles = Array.from({ length: 76 }, (_, i) => {
-            const angle = (i / 76) * Math.PI * 2 + (Math.random() - 0.5) * 0.16;
-            const speed = 260 + Math.random() * 580;
+        const particles = Array.from({ length: 64 }, (_, i) => {
+            const angle = (i / 64) * Math.PI * 2 + (Math.random() - 0.5) * 0.16;
+            const speed = 280 + Math.random() * 540;
             return {
                 x: cx,
                 y: cy,
                 vx: Math.cos(angle) * speed,
                 vy: Math.sin(angle) * speed,
-                size: 1.8 + Math.random() * 3.4,
+                size: 1.8 + Math.random() * 3.0,
                 drag: 0.94 + Math.random() * 0.03,
                 color: palette[i % palette.length]
             };
         });
 
         const start = performance.now();
-        const duration = 580;
+        const duration = 520;
         let prev = start;
 
         const frame = (now) => {
             const elapsed = now - start;
-            const dt = Math.min(0.05, (now - prev) / 1000);
+            const dt = Math.min(0.033, (now - prev) / 1000);
             prev = now;
             const t = Math.min(1, elapsed / duration);
             const alpha = Math.max(0, 1 - Math.pow(t, 1.8));
@@ -513,21 +506,21 @@
             ctx.clearRect(0, 0, w, h);
 
             // Expanding dual shockwave rings
+            ctx.lineWidth = Math.max(1, 3.2 * (1 - t));
             for (let rIdx = 0; rIdx < 2; rIdx++) {
                 const rt = Math.max(0, t - rIdx * 0.1);
-                const radius = rt * Math.max(w, h) * 0.65;
-                ctx.save();
+                const radius = rt * Math.max(w, h) * 0.62;
                 ctx.strokeStyle = rIdx === 0
                     ? `rgba(0, 229, 255, ${(alpha * 0.72).toFixed(3)})`
                     : `rgba(139, 92, 246, ${(alpha * 0.55).toFixed(3)})`;
-                ctx.lineWidth = Math.max(1, 3.5 * (1 - t));
                 ctx.beginPath();
                 ctx.arc(cx, cy, radius, 0, Math.PI * 2);
                 ctx.stroke();
-                ctx.restore();
             }
 
-            // Radiant shard burst
+            // Radiant shard burst (GPU-friendly without per-shard shadowBlur rasterization)
+            ctx.lineCap = 'round';
+            ctx.globalAlpha = alpha;
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
                 const ox = p.x;
@@ -537,19 +530,14 @@
                 p.x += p.vx * dt;
                 p.y += p.vy * dt;
 
-                ctx.save();
-                ctx.globalAlpha = alpha;
                 ctx.strokeStyle = p.color;
-                ctx.lineWidth = p.size * 0.75;
-                ctx.lineCap = 'round';
-                ctx.shadowColor = p.color;
-                ctx.shadowBlur = 10;
+                ctx.lineWidth = p.size * 0.85;
                 ctx.beginPath();
                 ctx.moveTo(ox, oy);
                 ctx.lineTo(p.x, p.y);
                 ctx.stroke();
-                ctx.restore();
             }
+            ctx.globalAlpha = 1;
 
             if (t < 1) {
                 requestAnimationFrame(frame);
@@ -715,7 +703,13 @@
             });
         }
 
-        // Press DIVE IN -> Fast, punchy ~0.78s Logo Explosion into Hero + Welcome Background Music
+        // Pre-decode dive transition logo image so zero first-paint hitch occurs on DIVE IN click
+        const diveLogoImg = diveLogoZoom.querySelector('img');
+        if (diveLogoImg && typeof diveLogoImg.decode === 'function') {
+            diveLogoImg.decode().catch(() => {});
+        }
+
+        // Press DIVE IN -> Locked 60/120fps compositor-only Logo Explosion into Hero; heavy sections chunked after fade completes
         btnDiveIn.addEventListener('click', () => {
             if (isDiving) return;
             isDiving = true;
@@ -726,7 +720,7 @@
             AudioController.play('dive');
 
             if (diveInContainer && typeof gsap !== 'undefined') {
-                gsap.to(diveInContainer, { opacity: 0, scale: 0.92, duration: 0.14, ease: 'power2.in' });
+                gsap.to(diveInContainer, { opacity: 0, scale: 0.94, duration: 0.12, ease: 'power2.in' });
             }
 
             if (typeof gsap === 'undefined' || !diveTransition || !diveVeil || !diveLogoZoom) {
@@ -738,37 +732,44 @@
             diveTransition.style.display = 'flex';
 
             const tl = gsap.timeline();
-            tl.fromTo(diveVeil, { opacity: 0 }, { opacity: 1, background: 'rgba(5,7,10,0.96)', duration: 0.18, ease: 'power2.inOut' }, 0)
+            tl.fromTo(diveVeil,
+                  { opacity: 0 },
+                  { opacity: 1, duration: 0.16, ease: 'power2.inOut', force3D: true },
+                  0
+              )
               .fromTo(diveLogoZoom,
-                  { opacity: 0, scale: 0.45, filter: 'none' },
-                  { opacity: 1, scale: 1.06, duration: 0.22, ease: 'back.out(1.5)' },
-                  0.04
+                  { opacity: 0, scale: 0.52 },
+                  { opacity: 1, scale: 1.05, duration: 0.2, ease: 'back.out(1.4)', force3D: true },
+                  0.03
               )
               .call(() => {
                   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
                   bootOfficialSite({ staged: true, keepOverlayDuringFade: true });
-              }, null, 0.18)
+              }, null, 0.17)
               .call(() => {
                   runDiveExplosion();
-              }, null, 0.24)
+              }, null, 0.22)
               .fromTo(diveFlash,
-                  { opacity: 0.85, scale: 0.4 },
-                  { opacity: 0, scale: 4.2, duration: 0.42, ease: 'power3.out' },
-                  0.24
+                  { opacity: 0.85, scale: 0.45 },
+                  { opacity: 0, scale: 3.8, duration: 0.4, ease: 'power3.out', force3D: true },
+                  0.22
               )
               .to(diveLogoZoom,
-                  { scale: 7.2, opacity: 0, filter: 'blur(6px)', duration: 0.42, ease: 'power3.in' },
-                  0.25
+                  { scale: 5.8, opacity: 0, duration: 0.38, ease: 'power3.in', force3D: true },
+                  0.23
               )
               .to(diveVeil,
-                  { opacity: 0, duration: 0.34, ease: 'power2.out' },
-                  0.46
+                  { opacity: 0, duration: 0.34, ease: 'power2.out', force3D: true },
+                  0.42
               )
               .call(() => {
                   if (introOverlay) introOverlay.style.display = 'none';
                   diveTransition.classList.remove('dive-transition--active');
                   diveTransition.style.display = 'none';
-              }, null, 0.82);
+                  if (typeof window.__nexaFlushSecondarySections === 'function') {
+                      window.__nexaFlushSecondarySections();
+                  }
+              }, null, 0.78);
         });
 
         startIntroPlayback();
@@ -781,13 +782,46 @@
 
         if (window.nexaSetPhase2) window.nexaSetPhase2(true);
 
-        // Stage A: Immediate Nav, Hero & Audio (zero main-thread block during logo explosion)
+        // Stage A: Lightweight immediate Nav, Hero Reveal & Top Sound bindings
         initNav();
         initHeroReveal();
-        initHero3DCanvas();
         initAudioButtons();
 
-        const runSecondarySections = () => {
+        let secondaryFlushed = false;
+        const flushSecondary = () => {
+            if (secondaryFlushed) return;
+            secondaryFlushed = true;
+            window.__nexaFlushSecondarySections = null;
+
+            // Spread below-the-fold initialization across clean animation frames so hero transition never drops a frame
+            requestAnimationFrame(() => {
+                initHero3DCanvas();
+                initFeatureNetwork();
+                initCapabilityInventoryTabs();
+                requestAnimationFrame(() => {
+                    initCommandExperience();
+                    initIntentActionSection();
+                    initSectionAnimations();
+                    requestAnimationFrame(() => {
+                        initProductSection();
+                        initInteractive3DTilt();
+                        initCustomCursor();
+                        initRequestAccessModal();
+                        if (window.initReactBitsFX) {
+                            window.initReactBitsFX();
+                        }
+                        if (window.ScrollTrigger) {
+                            requestAnimationFrame(() => ScrollTrigger.refresh());
+                        }
+                    });
+                });
+            });
+        };
+
+        if (opts.staged) {
+            window.__nexaFlushSecondarySections = flushSecondary;
+        } else {
+            initHero3DCanvas();
             initFeatureNetwork();
             initCapabilityInventoryTabs();
             initCommandExperience();
@@ -797,19 +831,9 @@
             initInteractive3DTilt();
             initCustomCursor();
             initRequestAccessModal();
-
             if (window.initReactBitsFX) {
                 window.initReactBitsFX();
             }
-            if (window.ScrollTrigger) {
-                requestAnimationFrame(() => ScrollTrigger.refresh());
-            }
-        };
-
-        if (opts.staged) {
-            requestAnimationFrame(() => requestAnimationFrame(runSecondarySections));
-        } else {
-            runSecondarySections();
             setTimeout(() => {
                 if (window.ScrollTrigger) ScrollTrigger.refresh();
             }, 250);
@@ -871,10 +895,6 @@
         const mobileSound = document.getElementById('mobileSoundToggle');
         if (mobileSound) {
             mobileSound.addEventListener('click', () => AudioController.toggleMute());
-        }
-        const cmdSound = document.getElementById('commandSoundToggle');
-        if (cmdSound) {
-            cmdSound.addEventListener('click', () => AudioController.toggleMute());
         }
 
         // Tier Direct Reservation CTAs
