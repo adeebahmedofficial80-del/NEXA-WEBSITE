@@ -1560,27 +1560,91 @@ html.nx-has-intro .official-site {
 }
 
 @media (max-width: 767px) {
+    .nx-nav__inner { padding: 0 18px; }
     .nx-nav__links { display: none; }
     .nx-nav__cta   { display: none; }
     .nx-nav__mobile-toggle { display: flex; }
-    .nx-nav__mobile-menu { position: fixed; top: 68px; left: 0; right: 0; }
+    .nx-nav__mobile-menu { position: fixed; top: 68px; left: 0; right: 0; padding: 20px 18px; }
 
-    .nx-section { padding: 64px 20px; }
-    .nx-hero { min-height: 100svh; }
+    .nx-section { padding: 60px 18px; }
+    .nx-hero { min-height: 100svh; padding: 84px 18px 28px; }
+    .nx-hero__content { padding: 0 6px; }
     .nx-usecases__grid { grid-template-columns: 1fr; }
     .nx-tiers__grid    { grid-template-columns: 1fr; }
     .nx-product__img   { max-width: 320px; max-height: 50vh; }
 
+    /* Intro Overlay Mobile Fit */
+    .intro-brand { top: 16px; left: 16px; }
+    .intro-skip-btn { top: 14px; right: 16px; padding: 8px 14px; font-size: 11px; }
+    .intro-sound-hint { left: 50%; transform: translateX(-50%); bottom: 20px; white-space: nowrap; }
+    .divein-container { bottom: 14%; }
+    .divein-btn { padding: 14px 38px; font-size: 12px; letter-spacing: 3.5px; }
+
+    /* Section 02 Hardware Mobile Polish */
+    .nx-product__header { margin-bottom: 24px; }
+    .nx-product__views { gap: 6px; }
+    .nx-product__3d-controls { flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+    /* Section 03 Features 10 Split Mobile Fit */
+    .nx-network__layout { gap: 36px; }
+    .nx-network__title { font-size: clamp(26px, 7vw, 34px); }
+    .nx-network__desc { font-size: 14.5px; min-height: auto; margin-bottom: 20px; }
+    .nx-network__chips { gap: 6px; }
+    .nx-net-chip { padding: 6px 10px; font-size: 11.5px; }
+
+    /* Section 04 Command Mobile Fit */
+    .nx-command__top-bar { flex-direction: column; gap: 10px; }
+    .nx-command__text { font-size: clamp(20px, 5.5vw, 28px); }
+    .nx-video-player { border-radius: 16px; }
+    .nx-sfx-badge { font-size: 10px; padding: 4px 10px; bottom: 10px; left: 10px; }
+
+    /* Section 05 Scroll Spine Mobile Fit */
+    .nx-intent__track { left: 20px; width: 52px; }
+    .nx-intent-step { gap: 16px; }
+    .nx-intent-step__marker { width: 40px; height: 40px; margin-top: 14px; }
+    .nx-intent-step__marker::after { width: 14px; }
+    .nx-intent-step--active .nx-intent-step__marker::after { width: 18px; }
+    .nx-intent-step__card { padding: 16px; }
+    .nx-intent-step__title { font-size: 17px; }
+
+    /* Section 06-13 Card Padding & Creator Pills */
+    .nx-arch-card, .nx-usecase, .nx-hub-item, .nx-privacy-card { padding: 22px 18px; }
+    .nx-tier { padding: 26px 20px; }
+    .nx-inv-panel { padding: 18px 14px; }
+    .nx-emotion-strip { padding: 16px; }
+    .nx-bom { padding: 18px 16px; }
+    .nx-bom summary { flex-wrap: wrap; }
+    .nx-hub-dash { padding: 18px 16px; }
+    .nx-guardrails__box { padding: 18px; }
+    .nx-creator-pill { max-width: 100%; font-size: 12px; word-break: break-word; }
+
+    .nx-modal__panel { padding: 24px 18px; margin: 14px; max-height: 90svh; overflow-y: auto; }
+    .nx-footer { padding: 32px 18px; }
     .nx-footer__inner { flex-direction: column; align-items: flex-start; gap: 16px; }
-    .nx-footer__nav { flex-wrap: wrap; gap: 16px; }
+    .nx-footer__nav { flex-wrap: wrap; gap: 14px; }
+    .nx-footer__legal { flex-direction: column; align-items: flex-start; gap: 8px; }
     .nx-command__stage { max-width: 100%; }
 }
 
+@media (max-width: 768px) and (orientation: portrait) {
+    .intro-overlay__video { object-fit: contain; }
+}
+
 @media (max-width: 480px) {
-    .nx-hero__actions { flex-direction: column; align-items: center; }
-    .nx-btn { padding: 14px 28px; }
-    .nx-btn--large { padding: 16px 32px; }
-    .nx-cta__actions { flex-direction: column; align-items: center; }
+    .nx-hero__eyebrow { font-size: 9.5px; letter-spacing: 1.5px; }
+    .nx-hero__statement { font-size: clamp(11.5px, 3.4vw, 15px); letter-spacing: 2px; }
+    .nx-hero__copy { font-size: 14px; margin-bottom: 28px; }
+    .nx-hero__actions { flex-direction: column; align-items: center; width: 100%; }
+    .nx-hero__actions .nx-btn { width: 100%; max-width: 280px; justify-content: center; }
+    .nx-btn { padding: 14px 24px; }
+    .nx-btn--large { padding: 15px 28px; }
+    .nx-cta__actions { flex-direction: column; align-items: center; width: 100%; }
+    .nx-cta__actions .nx-btn { width: 100%; max-width: 280px; justify-content: center; }
+    .nx-command-btn { width: 100%; max-width: 280px; justify-content: center; }
+    .nx-node__short { display: none; }
+    .nx-node--active .nx-node__short { display: inline-block; }
+    .nx-inventory__tabs { gap: 6px; }
+    .nx-inv-tab { font-size: 11px; padding: 7px 12px; }
 }
 
 /* ================================================================

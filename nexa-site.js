@@ -435,10 +435,12 @@
     // ============================================================
     // DIRECT WEBSITE & INTRO VIDEO ORCHESTRATOR
     // ============================================================
-    function bootOfficialSite() {
+    function bootOfficialSite(opts = {}) {
         document.documentElement.classList.remove('nx-has-intro');
         const introOverlay = document.getElementById('introOverlay');
-        if (introOverlay) introOverlay.style.display = 'none';
+        if (introOverlay && !opts.keepOverlayDuringFade) {
+            introOverlay.style.display = 'none';
+        }
 
         const officialSite = document.getElementById('officialSite');
         if (officialSite) {
@@ -446,7 +448,7 @@
             officialSite.style.display = 'block';
         }
         document.body.style.overflow = 'auto';
-        initPhase2();
+        initPhase2(opts);
         AudioController.welcomeSiteMusic();
     }
 
@@ -481,7 +483,7 @@
         });
 
         const start = performance.now();
-        const duration = 950;
+        const duration = 580;
         let prev = start;
 
         const frame = (now) => {
@@ -606,14 +608,19 @@
             }
         };
 
-        // Start playback seamlessly (unmuted first, smooth muted fallback if browser policy requires gesture)
-        const startIntroPlayback = async () => {
+        // Start playback seamlessly (unmuted first, smooth muted fallback ONLY when NotAllowedError)
+        const startIntroPlayback = async (isRetry = false) => {
             try {
                 introVideo.muted = false;
+                introVideo.volume = 1.0;
                 await introVideo.play();
                 if (introSoundHint) introSoundHint.hidden = true;
                 tickProgress();
-            } catch (_) {
+            } catch (err) {
+                if (!isRetry && err && err.name === 'AbortError') {
+                    introVideo.addEventListener('canplay', () => startIntroPlayback(true), { once: true });
+                    return;
+                }
                 try {
                     introVideo.muted = true;
                     await introVideo.play();
@@ -623,27 +630,28 @@
                     const unmuteOnInteract = (e) => {
                         if (e.target && e.target.closest && e.target.closest('#btnSkipIntro, #btnDiveIn')) return;
                         introVideo.muted = false;
+                        introVideo.volume = 1.0;
                         if (introSoundHint) introSoundHint.hidden = true;
                         cleanupUnmute();
                     };
                     const cleanupUnmute = () => {
-                        ['pointerdown', 'keydown', 'click'].forEach(ev =>
+                        ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click'].forEach(ev =>
                             document.removeEventListener(ev, unmuteOnInteract, { capture: true })
                         );
                     };
-                    ['pointerdown', 'keydown', 'click'].forEach(ev =>
+                    ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click'].forEach(ev =>
                         document.addEventListener(ev, unmuteOnInteract, { capture: true, passive: true })
                     );
                     if (introSoundHint) {
                         introSoundHint.addEventListener('click', (e) => {
                             e.stopPropagation();
                             introVideo.muted = false;
+                            introVideo.volume = 1.0;
                             introSoundHint.hidden = true;
                             cleanupUnmute();
                         });
                     }
                 } catch (_err) {
-                    // Fallback if autoplay completely blocked
                     showDiveInStage();
                 }
             }
@@ -683,14 +691,14 @@
                     };
                     introVideo.addEventListener('seeked', done, { once: true });
                     introVideo.currentTime = targetTime;
-                    setTimeout(done, 280);
+                    setTimeout(done, 220);
                 } else {
                     finishAtEnd();
                 }
             });
         }
 
-        // Press DIVE IN -> Logo Explosion Transition -> Original Website + Welcome Background Music
+        // Press DIVE IN -> Fast, punchy ~0.78s Logo Explosion into Hero + Welcome Background Music
         btnDiveIn.addEventListener('click', () => {
             if (isDiving) return;
             isDiving = true;
@@ -698,11 +706,11 @@
             try { sessionStorage.setItem('nexa_intro_seen', '1'); } catch (_) {}
             try { introVideo.pause(); introVideo.muted = true; } catch (_) {}
 
-            // Play dive impact sound (BGM strictly starts AFTER entering original website)
+            // Play dive impact chime (BGM starts inside bootOfficialSite welcoming the user)
             AudioController.play('dive');
 
             if (diveInContainer && typeof gsap !== 'undefined') {
-                gsap.to(diveInContainer, { opacity: 0, scale: 0.92, y: -10, duration: 0.25, ease: 'power2.in' });
+                gsap.to(diveInContainer, { opacity: 0, scale: 0.92, duration: 0.14, ease: 'power2.in' });
             }
 
             if (typeof gsap === 'undefined' || !diveTransition || !diveVeil || !diveLogoZoom) {
@@ -714,69 +722,82 @@
             diveTransition.style.display = 'flex';
 
             const tl = gsap.timeline();
-            tl.fromTo(diveVeil, { opacity: 0 }, { opacity: 1, background: 'rgba(5,7,10,0.96)', duration: 0.38, ease: 'power2.inOut' }, 0)
+            tl.fromTo(diveVeil, { opacity: 0 }, { opacity: 1, background: 'rgba(5,7,10,0.96)', duration: 0.18, ease: 'power2.inOut' }, 0)
               .fromTo(diveLogoZoom,
-                  { opacity: 0, scale: 0.35, filter: 'none' },
-                  { opacity: 1, scale: 1.08, duration: 0.42, ease: 'back.out(1.6)' },
-                  0.12
-              )
-              .call(() => {
-                  runDiveExplosion();
-              }, null, 0.48)
-              .fromTo(diveFlash,
-                  { opacity: 0.85, scale: 0.4 },
-                  { opacity: 0, scale: 4.5, duration: 0.68, ease: 'power3.out' },
-                  0.48
-              )
-              .to(diveLogoZoom,
-                  { scale: 7.5, opacity: 0, filter: 'blur(8px)', duration: 0.68, ease: 'power3.in' },
-                  0.50
+                  { opacity: 0, scale: 0.45, filter: 'none' },
+                  { opacity: 1, scale: 1.06, duration: 0.22, ease: 'back.out(1.5)' },
+                  0.04
               )
               .call(() => {
                   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                  bootOfficialSite();
-              }, null, 0.92)
+                  bootOfficialSite({ staged: true, keepOverlayDuringFade: true });
+              }, null, 0.18)
+              .call(() => {
+                  runDiveExplosion();
+              }, null, 0.24)
+              .fromTo(diveFlash,
+                  { opacity: 0.85, scale: 0.4 },
+                  { opacity: 0, scale: 4.2, duration: 0.42, ease: 'power3.out' },
+                  0.24
+              )
+              .to(diveLogoZoom,
+                  { scale: 7.2, opacity: 0, filter: 'blur(6px)', duration: 0.42, ease: 'power3.in' },
+                  0.25
+              )
               .to(diveVeil,
-                  { opacity: 0, duration: 0.65, ease: 'power2.out' },
-                  0.96
+                  { opacity: 0, duration: 0.34, ease: 'power2.out' },
+                  0.46
               )
               .call(() => {
+                  if (introOverlay) introOverlay.style.display = 'none';
                   diveTransition.classList.remove('dive-transition--active');
                   diveTransition.style.display = 'none';
-              }, null, 1.65);
+              }, null, 0.82);
         });
 
         startIntroPlayback();
     }
 
-    function initPhase2() {
+    function initPhase2(opts = {}) {
         if (phase2Initialized) return;
         phase2Initialized = true;
         phase2Active = true;
 
         if (window.nexaSetPhase2) window.nexaSetPhase2(true);
 
+        // Stage A: Immediate Nav, Hero & Audio (zero main-thread block during logo explosion)
         initNav();
         initHeroReveal();
         initHero3DCanvas();
-        initFeatureNetwork();
-        initCapabilityInventoryTabs();
-        initCommandExperience();
-        initIntentActionSection();
-        initSectionAnimations();
         initAudioButtons();
-        initProductSection();
-        initInteractive3DTilt();
-        initCustomCursor();
-        initRequestAccessModal();
 
-        if (window.initReactBitsFX) {
-            window.initReactBitsFX();
+        const runSecondarySections = () => {
+            initFeatureNetwork();
+            initCapabilityInventoryTabs();
+            initCommandExperience();
+            initIntentActionSection();
+            initSectionAnimations();
+            initProductSection();
+            initInteractive3DTilt();
+            initCustomCursor();
+            initRequestAccessModal();
+
+            if (window.initReactBitsFX) {
+                window.initReactBitsFX();
+            }
+            if (window.ScrollTrigger) {
+                requestAnimationFrame(() => ScrollTrigger.refresh());
+            }
+        };
+
+        if (opts.staged) {
+            requestAnimationFrame(() => requestAnimationFrame(runSecondarySections));
+        } else {
+            runSecondarySections();
+            setTimeout(() => {
+                if (window.ScrollTrigger) ScrollTrigger.refresh();
+            }, 250);
         }
-
-        setTimeout(() => {
-            if (window.ScrollTrigger) ScrollTrigger.refresh();
-        }, 300);
     }
 
     // ============================================================

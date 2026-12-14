@@ -26,6 +26,12 @@
                 var forceIntro = params.get('intro') === '1';
                 if (forceIntro || (!isReload && !seen && !hash && params.get('phase') !== '2')) {
                     document.documentElement.classList.add('nx-has-intro');
+                    var preloadLink = document.createElement('link');
+                    preloadLink.rel = 'preload';
+                    preloadLink.as = 'video';
+                    preloadLink.href = 'assets/video/intro.mp4';
+                    preloadLink.type = 'video/mp4';
+                    document.head.appendChild(preloadLink);
                 }
             } catch (_) {}
         })();
@@ -90,7 +96,7 @@
         <nav class="nx-nav" id="nexaNav" role="navigation" aria-label="Nexa AI main navigation">
             <div class="nx-nav__inner">
                 <a href="#heroSection" class="nx-nav__logo" aria-label="Nexa AI Home">
-                    <img src="assets/logo/nexa-logo-new.png" alt="Nexa AI Logo" class="nx-nav__logo-img">
+                    <img src="assets/logo/icon-192x192.png" alt="Nexa AI Logo" class="nx-nav__logo-img">
                     <span class="nx-nav__logo-text">NEXA AI</span>
                 </a>
                 <div class="nx-nav__links" id="navLinks">
@@ -230,6 +236,8 @@
                     <img id="productMainImg"
                          src="assets/device/ChatGPT Image Aug 12, 2026, 08_05_02 AM.png"
                          alt="Nexa AI Physical Device"
+                         loading="lazy"
+                         decoding="async"
                          class="nx-product__img">
                     <div class="nx-product__photo-label" id="productPhotoLabel">
                         Front Profile — Screenless Pocket Form &amp; Emotion-Reactive WS2812B Perimeter Glow
@@ -325,7 +333,7 @@
                         <div class="nx-network__center" id="networkCenterNode">
                             <div class="nx-network__center-halo"></div>
                             <div class="nx-network__center-core">
-                                <img src="assets/device/ChatGPT Image Aug 12, 2026, 08_05_02 AM.png" alt="Nexa Central Core" class="nx-network__center-img">
+                                <img src="assets/device/ChatGPT Image Aug 12, 2026, 08_05_02 AM.png" alt="Nexa Central Core" loading="lazy" decoding="async" class="nx-network__center-img">
                                 <div class="nx-network__pulse-emitter" id="pulseEmitter"></div>
                             </div>
                             <span class="nx-network__center-tag">NEXA CORE</span>
@@ -1143,7 +1151,7 @@
         <footer class="nx-footer">
             <div class="nx-footer__inner">
                 <div class="nx-footer__brand">
-                    <img src="assets/logo/nexa-logo-new.png" alt="Nexa AI Logo" class="nx-footer__logo">
+                    <img src="assets/logo/icon-192x192.png" alt="Nexa AI Logo" loading="lazy" decoding="async" class="nx-footer__logo">
                     <span class="nx-footer__brand-text">NEXA AI</span>
                     <span class="nx-footer__sep">|</span>
                     <span class="nx-footer__tagline">Your Voice. Your World. One AI.</span>
