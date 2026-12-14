@@ -1589,11 +1589,115 @@
     // ============================================================
     // SECTION 04: COMMAND DEMONSTRATION & SFX ROOM AUTOMATION
     // ============================================================
+    let commandHoldPreloader = null;
+    let commandEndedTimer    = null;
+
+    function captureHoldFrame() {
+        const video = document.getElementById('nexaVideo');
+        const hold  = document.getElementById('nexaHoldCanvas');
+        if (!video || !hold || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return false;
+        try {
+            hold.width  = video.videoWidth;
+            hold.height = video.videoHeight;
+            const ctx = hold.getContext('2d');
+            if (!ctx) return false;
+            ctx.drawImage(video, 0, 0, hold.width, hold.height);
+            hold.classList.add('nx-video-hold--visible');
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function hideHoldFrame() {
+        const hold = document.getElementById('nexaHoldCanvas');
+        if (hold) hold.classList.remove('nx-video-hold--visible');
+    }
+
+    function preloadNextCommandVideo(idx) {
+        if (idx < 0 || idx >= COMMANDS.length) return;
+        const href = VIDEOS_PATH + COMMANDS[idx].src;
+        if (!preloadedVideoHints.has(href)) {
+            preloadedVideoHints.add(href);
+            const link = document.createElement('link');
+            link.rel   = 'preload';
+            link.as    = 'video';
+            link.href  = href;
+            document.head.appendChild(link);
+        }
+        if (!commandHoldPreloader) {
+            commandHoldPreloader = document.createElement('video');
+            commandHoldPreloader.muted = true;
+            commandHoldPreloader.preload = 'auto';
+        }
+        if (!commandHoldPreloader.src.endsWith(COMMANDS[idx].src)) {
+            commandHoldPreloader.src = href;
+            try { commandHoldPreloader.load(); } catch (_) {}
+        }
+    }
+
+    function updateCommandUI(index, opts = {}) {
+        const commandText  = document.getElementById('commandText');
+        const commandBtn   = document.getElementById('commandBtn');
+        const roomStatus   = document.getElementById('roomStatusText');
+        const sfxIndicator = document.getElementById('sfxIndicator');
+
+        currentCommandIndex = index;
+        commandComplete = (index >= COMMANDS.length);
+
+        if (sfxIndicator && !opts.keepSfx) {
+            sfxIndicator.classList.remove('nx-sfx-badge--active');
+        }
+
+        const chips = document.querySelectorAll('.nx-scenario-chip');
+        chips.forEach((chip, idx) => {
+            const isActive = (idx === index);
+            chip.classList.toggle('nx-scenario-chip--active', isActive);
+            chip.setAttribute('aria-selected', String(isActive));
+        });
+
+        if (commandText) {
+            const nextStr = index < COMMANDS.length
+                ? COMMANDS[index].text
+                : '\u201cThe full room demonstration is complete.\u201d';
+            if (commandText.textContent !== nextStr) {
+                gsap.to(commandText, {
+                    opacity: 0, y: -10, duration: 0.2, ease: 'power2.in',
+                    onComplete: () => {
+                        commandText.innerHTML = nextStr;
+                        gsap.fromTo(commandText, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' });
+                    }
+                });
+            }
+        }
+
+        if (index < COMMANDS.length) {
+            const cmd = COMMANDS[index];
+            if (roomStatus && !opts.keepStatus) {
+                roomStatus.innerHTML = `Environment Status: Ready &bull; Scenario 0${index + 1}: <strong>${cmd.tag}</strong>`;
+            }
+            if (commandBtn) {
+                commandBtn.disabled = false;
+                const label = commandBtn.querySelector('.nx-command-btn__label');
+                if (label) label.textContent = 'COMMAND';
+            }
+        } else {
+            if (roomStatus && !opts.keepStatus) {
+                roomStatus.innerHTML = `Environment Status: Demonstration Complete &bull; All 8 Room States Verified`;
+            }
+            if (commandBtn) {
+                commandBtn.disabled = true;
+                const label = commandBtn.querySelector('.nx-command-btn__label');
+                if (label) label.textContent = 'DEMO COMPLETE';
+            }
+        }
+    }
+
     function initCommandExperience() {
-        const video       = document.getElementById('nexaVideo');
-        const commandBtn  = document.getElementById('commandBtn');
-        const resetBtn    = document.getElementById('videoResetBtn');
-        const scenariosBar= document.getElementById('commandScenariosBar');
+        const video        = document.getElementById('nexaVideo');
+        const commandBtn   = document.getElementById('commandBtn');
+        const resetBtn     = document.getElementById('videoResetBtn');
+        const scenariosBar = document.getElementById('commandScenariosBar');
         if (!video || !commandBtn) return;
 
         if (!commandBtn.querySelector('.nx-command-btn__label')) {
@@ -1621,7 +1725,12 @@
                 `;
                 chip.addEventListener('click', () => {
                     AudioController.play('act');
-                    loadCommand(idx);
+                    if (commandEndedTimer) {
+                        clearTimeout(commandEndedTimer);
+                        commandEndedTimer = null;
+                    }
+                    commandPlaying = false;
+                    updateCommandUI(idx);
                     handleCommandPress();
                 });
                 scenariosBar.appendChild(chip);
@@ -1637,85 +1746,50 @@
     }
 
     function loadCommand(index) {
-        const video      = document.getElementById('nexaVideo');
-        const commandText= document.getElementById('commandText');
-        const commandBtn = document.getElementById('commandBtn');
-        const roomStatus = document.getElementById('roomStatusText');
-        const sfxIndicator= document.getElementById('sfxIndicator');
+        const video = document.getElementById('nexaVideo');
         if (!video) return;
 
-        currentCommandIndex = index;
-        commandPlaying  = false;
-        commandComplete = (index >= COMMANDS.length);
-
-        if (sfxIndicator) sfxIndicator.classList.remove('nx-sfx-badge--active');
-
-        // Update Scenario Chips Active State
-        const chips = document.querySelectorAll('.nx-scenario-chip');
-        chips.forEach((chip, idx) => {
-            const isActive = (idx === index);
-            chip.classList.toggle('nx-scenario-chip--active', isActive);
-            chip.setAttribute('aria-selected', String(isActive));
-        });
-
-        if (commandText) {
-            gsap.to(commandText, {
-                opacity: 0, y: -10, duration: 0.2, ease: 'power2.in',
-                onComplete: () => {
-                    commandText.innerHTML = index < COMMANDS.length
-                        ? COMMANDS[index].text
-                        : '\u201cThe full room demonstration is complete.\u201d';
-                    gsap.fromTo(commandText, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' });
-                }
-            });
+        if (commandEndedTimer) {
+            clearTimeout(commandEndedTimer);
+            commandEndedTimer = null;
         }
+        commandPlaying = false;
+        updateCommandUI(index);
 
         if (index < COMMANDS.length) {
             const cmd = COMMANDS[index];
+            hideHoldFrame();
+            video.poster = cmd.preview || 'assets/room-base/00.png';
             video.src = VIDEOS_PATH + cmd.src;
             video.load();
             video.pause();
-
-            if (cmd.preview) video.poster = cmd.preview;
-
-            if (roomStatus) {
-                roomStatus.innerHTML = `Environment Status: Ready &bull; Scenario 0${index + 1}: <strong>${cmd.tag}</strong>`;
-            }
-
-            if (commandBtn) {
-                commandBtn.disabled = false;
-                const label = commandBtn.querySelector('.nx-command-btn__label');
-                if (label) label.textContent = 'COMMAND';
-            }
-        } else {
-            if (roomStatus) {
-                roomStatus.innerHTML = `Environment Status: Demonstration Complete &bull; All 8 Room States Verified`;
-            }
-            if (commandBtn) {
-                commandBtn.disabled = true;
-                const label = commandBtn.querySelector('.nx-command-btn__label');
-                if (label) label.textContent = 'DEMO COMPLETE';
-            }
+            preloadNextCommandVideo(index + 1);
         }
     }
 
     function handleCommandPress() {
         if (commandPlaying || commandComplete) return;
-        const video      = document.getElementById('nexaVideo');
-        const commandBtn = document.getElementById('commandBtn');
-        const roomStatus = document.getElementById('roomStatusText');
+        if (commandEndedTimer) {
+            clearTimeout(commandEndedTimer);
+            commandEndedTimer = null;
+        }
+
+        const video        = document.getElementById('nexaVideo');
+        const commandBtn   = document.getElementById('commandBtn');
+        const roomStatus   = document.getElementById('roomStatusText');
         const sfxIndicator = document.getElementById('sfxIndicator');
-        const sfxLabel   = document.getElementById('sfxLabel');
+        const sfxLabel     = document.getElementById('sfxLabel');
         if (!video) return;
 
         const cmd = COMMANDS[currentCommandIndex];
+        if (!cmd) return;
 
         // Play 02.mp3 Voice Chime & duck ambient music cleanly
         AudioController.setBgmDuck(true);
         AudioController.play('cmd');
 
         // Play Synchronized Room SFX
-        if (cmd && cmd.sfx) {
+        if (cmd.sfx) {
             setTimeout(() => {
                 AudioController.play(cmd.sfx, 0.85);
             }, 300);
@@ -1724,12 +1798,12 @@
         // Show SFX Wave Indicator
         if (sfxIndicator) {
             sfxIndicator.classList.add('nx-sfx-badge--active');
-            if (sfxLabel && cmd) {
+            if (sfxLabel) {
                 sfxLabel.textContent = `Acoustic SFX: ${cmd.tag} Active`;
             }
         }
 
-        if (roomStatus && cmd) {
+        if (roomStatus) {
             roomStatus.innerHTML = `Executing: <strong>${cmd.text}</strong> — ${cmd.desc}`;
         }
 
@@ -1742,22 +1816,56 @@
             });
         }
 
-        // Hint preload next video
-        const nextIndex = currentCommandIndex + 1;
-        if (nextIndex < COMMANDS.length) {
-            const href = VIDEOS_PATH + COMMANDS[nextIndex].src;
-            if (!preloadedVideoHints.has(href)) {
-                preloadedVideoHints.add(href);
-                const link = document.createElement('link');
-                link.rel   = 'preload';
-                link.as    = 'video';
-                link.href  = href;
-                document.head.appendChild(link);
+        preloadNextCommandVideo(currentCommandIndex + 1);
+
+        // Preserve visible ending frame of prior scenario seamlessly until next scenario renders frame 1
+        const targetSrc = VIDEOS_PATH + cmd.src;
+        const alreadyLoaded = (video.currentSrc || video.src || '').endsWith(cmd.src);
+
+        if (alreadyLoaded) {
+            hideHoldFrame();
+            video.removeAttribute('poster');
+            if (video.ended || video.currentTime > 0) {
+                try { video.currentTime = 0; } catch (_) {}
             }
+            video.play().catch(err => {
+                console.warn('[Nexa Command] Video play error:', err);
+                commandPlaying = false;
+                AudioController.setBgmDuck(false);
+            });
+            return;
         }
 
+        captureHoldFrame();
+        video.removeAttribute('poster');
+
+        let revealed = false;
+        const revealNewVideo = () => {
+            if (revealed) return;
+            revealed = true;
+            video.removeEventListener('timeupdate', onFirstFrame);
+            video.removeEventListener('playing', onPlayingFallback);
+            requestAnimationFrame(hideHoldFrame);
+        };
+        const onFirstFrame = () => {
+            if (video.readyState >= 2 && video.currentTime > 0.01) {
+                revealNewVideo();
+            }
+        };
+        const onPlayingFallback = () => {
+            if (video.readyState >= 3) {
+                revealNewVideo();
+            }
+        };
+
+        video.addEventListener('timeupdate', onFirstFrame);
+        video.addEventListener('playing', onPlayingFallback);
+
+        video.src = targetSrc;
+        video.load();
         video.play().catch(err => {
             console.warn('[Nexa Command] Video play error:', err);
+            revealNewVideo();
             commandPlaying = false;
             AudioController.setBgmDuck(false);
         });
@@ -1765,24 +1873,41 @@
 
     function onVideoEnded() {
         AudioController.setBgmDuck(false);
+        commandPlaying = false;
+
+        // Lock exact final frame of this scenario visibly inside player — never reset back to 00.png
+        captureHoldFrame();
+        const video = document.getElementById('nexaVideo');
+        if (video) {
+            video.pause();
+            video.removeAttribute('poster');
+        }
+
         const sfxIndicator = document.getElementById('sfxIndicator');
         if (sfxIndicator) sfxIndicator.classList.remove('nx-sfx-badge--active');
 
         const roomStatus = document.getElementById('roomStatusText');
-        if (roomStatus && COMMANDS[currentCommandIndex]) {
-            roomStatus.innerHTML = `Completed: <strong>${COMMANDS[currentCommandIndex].tag}</strong> &bull; Room state synchronized`;
+        const finishedCmd = COMMANDS[currentCommandIndex];
+        if (roomStatus && finishedCmd) {
+            roomStatus.innerHTML = `Completed: <strong>${finishedCmd.tag}</strong> &bull; Room state synchronized`;
         }
 
-        setTimeout(() => loadCommand(currentCommandIndex + 1), 900);
+        const nextIndex = currentCommandIndex + 1;
+        preloadNextCommandVideo(nextIndex);
+        updateCommandUI(nextIndex, { keepStatus: true });
     }
 
     function resetCommandExperience() {
         AudioController.setBgmDuck(false);
         AudioController.play('act');
+        if (commandEndedTimer) {
+            clearTimeout(commandEndedTimer);
+            commandEndedTimer = null;
+        }
         const video = document.getElementById('nexaVideo');
         if (video) {
             video.pause();
-            video.currentTime = 0;
+            try { video.currentTime = 0; } catch (_) {}
         }
         loadCommand(0);
     }

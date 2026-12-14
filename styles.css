@@ -1120,6 +1120,19 @@ html.nx-has-intro .official-site {
     aspect-ratio: 16/9;
 }
 .nx-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nx-video-hold {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 2;
+}
+.nx-video-hold--visible {
+    opacity: 1;
+}
 .nx-video-reset {
     position: absolute;
     top: 14px;
