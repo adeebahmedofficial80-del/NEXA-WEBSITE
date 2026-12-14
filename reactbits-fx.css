@@ -1,0 +1,431 @@
+/* ================================================================
+   NEXA AI — REACT BITS MOTION & SHADER SYSTEM (reactbits-fx.css)
+   Adapted from React Bits (https://reactbits.dev/)
+   Categories: Backgrounds, Text Animations, Components, Micro
+   ================================================================ */
+
+/* Ensure section content sits cleanly above WebGL2 / Canvas backgrounds */
+.nx-section {
+    overflow: hidden;
+}
+.nx-hero__content,
+.nx-product__header,
+.nx-product__display,
+.nx-product__specs-grid,
+.nx-network__header,
+.nx-network__stage,
+.nx-network__hint,
+.nx-inventory,
+.nx-command__header,
+.nx-command__stage,
+.nx-intent__header,
+.nx-intent__pipeline,
+.nx-architecture__inner,
+.nx-usecases__header,
+.nx-usecases__grid,
+.nx-hub__inner,
+.nx-privacy__inner,
+.nx-tiers__header,
+.nx-tiers__grid,
+.nx-vision__inner,
+.nx-company__inner,
+.nx-cta__inner {
+    position: relative;
+    z-index: 2;
+}
+
+/* ── 1. REACT BITS BACKGROUNDS (WebGL2 & Volumetric Layers) ──────── */
+.rb-bg-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+.rb-bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.rb-aurora-layer {
+    opacity: 0.72;
+    mix-blend-mode: screen;
+}
+.rb-threads-layer {
+    opacity: 0.65;
+}
+.rb-dotgrid-layer {
+    opacity: 0.55;
+}
+.rb-particles-layer {
+    opacity: 0.85;
+}
+
+/* Volumetric LightRays over Section 02 Hardware Studio */
+.rb-light-rays {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+    mix-blend-mode: screen;
+}
+.rb-light-rays::before,
+.rb-light-rays::after {
+    content: '';
+    position: absolute;
+    top: -18%;
+    left: 50%;
+    width: min(1100px, 120vw);
+    height: 75%;
+    transform: translateX(-50%);
+    background: conic-gradient(
+        from 168deg at 50% 0%,
+        transparent 0deg,
+        rgba(0, 229, 255, 0.11) 10deg,
+        transparent 22deg,
+        rgba(139, 92, 246, 0.08) 32deg,
+        transparent 44deg,
+        rgba(0, 229, 255, 0.09) 52deg,
+        transparent 64deg
+    );
+    filter: blur(22px);
+    animation: rbRaySweep 11s ease-in-out infinite alternate;
+    transform-origin: 50% 0%;
+}
+.rb-light-rays::after {
+    opacity: 0.55;
+    animation-duration: 15s;
+    animation-direction: alternate-reverse;
+}
+@keyframes rbRaySweep {
+    0%   { transform: translateX(-50%) rotate(-3deg) scaleY(0.96); opacity: 0.75; }
+    100% { transform: translateX(-50%) rotate(3deg) scaleY(1.04); opacity: 1; }
+}
+
+/* ── 2. CLICKSPARK GLOBAL CANVAS LAYER ───────────────────────────── */
+.rb-clickspark-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 99997;
+}
+
+/* ── 3. TEXT ANIMATIONS (BlurText, SplitText, ShinyText, GradientText, DecryptedText) */
+.rb-blur-word {
+    display: inline-block;
+    filter: blur(10px);
+    opacity: 0;
+    transform: translateY(14px) scale(1.03);
+    transition:
+        filter 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.75s cubic-bezier(0.34, 1.4, 0.64, 1);
+    will-change: filter, opacity, transform;
+}
+.rb-blur-in .rb-blur-word,
+.rb-blur-word--in {
+    filter: blur(0px);
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.rb-split-char {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(28px) rotateX(-38deg);
+    transform-origin: 50% 100%;
+    transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.34, 1.4, 0.64, 1);
+    will-change: opacity, transform;
+}
+.rb-split-in .rb-split-char {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg);
+}
+
+/* ShinyText (React Bits animated specular sheen) */
+.rb-shiny-text {
+    background-image: linear-gradient(
+        115deg,
+        rgba(225, 246, 255, 0.78) 0%,
+        rgba(0, 229, 255, 0.96) 36%,
+        #ffffff 50%,
+        rgba(139, 92, 246, 0.95) 64%,
+        rgba(225, 246, 255, 0.78) 100%
+    );
+    background-size: 240% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: rbShinySweep 5.5s linear infinite;
+}
+@keyframes rbShinySweep {
+    0%   { background-position: 180% 0; }
+    100% { background-position: -80% 0; }
+}
+
+/* GradientText (Flowing multi-stop gradient with glow) */
+.rb-gradient-text {
+    background-image: linear-gradient(120deg, #ffffff 0%, #00e5ff 38%, #60a5fa 68%, #8b5cf6 100%);
+    background-size: 220% 220%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: rbGradShift 7s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 26px rgba(0, 229, 255, 0.25));
+}
+@keyframes rbGradShift {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+}
+
+/* DecryptedText scramble glyph highlight */
+.rb-decrypt {
+    font-variant-numeric: tabular-nums;
+}
+.rb-decrypt--scrambling {
+    color: var(--nexa-cyan);
+    text-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+}
+
+/* ── 4. SPOTLIGHT CARD (Cursor Radial Light + Masked Border + Fractal Grain) */
+.rb-spotlight {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    --rb-sx: 50%;
+    --rb-sy: 50%;
+    --rb-sa: 0;
+}
+.rb-spotlight__light,
+.rb-spotlight__edge {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    opacity: var(--rb-sa, 0);
+}
+.rb-spotlight__light {
+    z-index: 0;
+    background: radial-gradient(
+        260px circle at var(--rb-sx) var(--rb-sy),
+        rgba(0, 229, 255, 0.14),
+        rgba(139, 92, 246, 0.05) 45%,
+        transparent 75%
+    );
+}
+.rb-spotlight__edge {
+    z-index: 1;
+    padding: 1px;
+    background: radial-gradient(
+        220px circle at var(--rb-sx) var(--rb-sy),
+        rgba(0, 229, 255, 0.65),
+        rgba(139, 92, 246, 0.3) 45%,
+        transparent 72%
+    );
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+}
+.rb-spotlight > *:not(.rb-spotlight__light):not(.rb-spotlight__edge):not(.rb-glare-sweep):not(.rb-electric-canvas):not(.rb-border-glow__rim) {
+    position: relative;
+    z-index: 2;
+}
+
+/* ── 5. BORDER GLOW (Conic Cursor-Angle Iridescent Rim) ──────────── */
+.rb-border-glow {
+    position: relative;
+    --cursor-angle: 45deg;
+    --edge-proximity: 0;
+}
+.rb-border-glow__rim {
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    z-index: 3;
+    opacity: var(--edge-proximity, 0);
+    transition: opacity 0.45s ease;
+    background: conic-gradient(
+        from var(--cursor-angle) at 50% 50%,
+        #00e5ff 0deg,
+        #3b82f6 55deg,
+        transparent 115deg,
+        transparent 245deg,
+        #8b5cf6 305deg,
+        #00e5ff 360deg
+    );
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+}
+
+/* ── 6. ELECTRIC BORDER (Live Plasma Perimeter on Featured Tier) ── */
+.rb-electric-wrap {
+    position: relative;
+}
+.rb-electric-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* ── 7. GLARE HOVER (Diagonal Specular Glass Sweep) ──────────────── */
+.rb-glare {
+    position: relative;
+    overflow: hidden;
+}
+.rb-glare-sweep {
+    position: absolute;
+    inset: -40%;
+    width: 180%;
+    height: 180%;
+    pointer-events: none;
+    z-index: 4;
+    background: linear-gradient(
+        118deg,
+        transparent 40%,
+        rgba(255, 255, 255, 0.08) 48%,
+        rgba(0, 229, 255, 0.16) 50%,
+        rgba(255, 255, 255, 0.06) 52%,
+        transparent 60%
+    );
+    transform: translate(-65%, -65%);
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    opacity: 0;
+}
+.rb-glare:hover .rb-glare-sweep {
+    transform: translate(35%, 35%);
+    opacity: 1;
+}
+
+/* ── 8. STAR BORDER (Orbiting Luminous CTA Border Streak) ────────── */
+.rb-star-btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+.rb-star-btn::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(
+        from var(--rb-star-angle, 0deg),
+        transparent 0deg,
+        rgba(0, 229, 255, 0.95) 28deg,
+        rgba(255, 255, 255, 0.95) 40deg,
+        rgba(139, 92, 246, 0.85) 54deg,
+        transparent 88deg
+    );
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+    animation: rbStarOrbit 3.4s linear infinite;
+    pointer-events: none;
+    z-index: 2;
+}
+@property --rb-star-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+@keyframes rbStarOrbit {
+    to { --rb-star-angle: 360deg; }
+}
+
+/* ── 9. MAGIC BENTO & DOCK MICRO-INTERACTIONS ────────────────────── */
+.rb-bento-grid .nx-usecase {
+    transition:
+        transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1),
+        border-color 0.3s ease,
+        box-shadow 0.35s ease;
+}
+.rb-bento-grid .nx-usecase:hover {
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 32px rgba(0, 229, 255, 0.14);
+}
+
+/* Dock magnification on Hardware Perspective Toolbar & Emotion Mood Strip */
+.rb-dock-item {
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.25s ease;
+    will-change: transform;
+}
+
+/* Sliding Pill / Gooey Nav Indicator */
+.nx-nav__links {
+    position: relative;
+}
+.rb-nav-pill {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: 30px;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.1);
+    border: 1px solid rgba(0, 229, 255, 0.28);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.16);
+    transform: translate3d(0, -50%, 0);
+    transition: transform 0.38s cubic-bezier(0.34, 1.4, 0.64, 1), width 0.32s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.2s ease;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+}
+.nx-nav__link {
+    z-index: 1;
+    padding: 6px 10px;
+}
+
+/* Scroll Progress Hairline under Top Nav */
+.rb-scroll-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--nexa-cyan), var(--nexa-blue), var(--nexa-violet));
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+    pointer-events: none;
+    transition: width 0.08s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rb-blur-word,
+    .rb-split-char {
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+        transition: none !important;
+    }
+    .rb-shiny-text,
+    .rb-gradient-text,
+    .rb-star-btn::after,
+    .rb-light-rays::before,
+    .rb-light-rays::after {
+        animation: none !important;
+    }
+}

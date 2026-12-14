@@ -450,6 +450,10 @@
         initCustomCursor();
         initRequestAccessModal();
 
+        if (window.initReactBitsFX) {
+            window.initReactBitsFX();
+        }
+
         setTimeout(() => {
             if (window.ScrollTrigger) ScrollTrigger.refresh();
         }, 300);
@@ -1407,9 +1411,7 @@
     function initHeroReveal() {
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
         tl.from('#heroEyebrow',   { opacity: 0, y: -20, duration: 0.7 })
-          .from('#heroTitle',     { opacity: 0, y: 30,  duration: 0.9 }, '-=0.4')
-          .from('#heroStatement', { opacity: 0, y: 20,  duration: 0.7 }, '-=0.5')
-          .from('#heroCopy',      { opacity: 0, y: 15,  duration: 0.6 }, '-=0.4')
+          .from('#heroCopy',      { opacity: 0, y: 15,  duration: 0.6 }, '-=0.35')
           .from('#heroActions',   { opacity: 0, y: 15,  duration: 0.6 }, '-=0.3')
           .from('#heroScrollCue', { opacity: 0,          duration: 0.8 }, '-=0.2');
 
@@ -1441,21 +1443,17 @@
         gsap.registerPlugin(ScrollTrigger);
 
         document.querySelectorAll('.nx-section').forEach(section => {
-            const label = section.querySelector('.nx-label');
-            const title = section.querySelector('.nx-section-title');
             const lead  = section.querySelector('.nx-section-lead');
 
-            if (label || title || lead) {
+            if (lead) {
                 const tl = gsap.timeline({
                     scrollTrigger: {
                         trigger: section,
-                        start: 'top 80%',
+                        start: 'top 82%',
                         toggleActions: 'play none none none'
                     }
                 });
-                if (label) tl.from(label, { opacity: 0, y: 20, duration: 0.6, ease: 'power2.out' });
-                if (title) tl.from(title, { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out' }, '-=0.3');
-                if (lead)  tl.from(lead,  { opacity: 0, y: 20, duration: 0.7, ease: 'power2.out' }, '-=0.5');
+                tl.from(lead, { opacity: 0, y: 20, duration: 0.7, ease: 'power2.out' });
                 phase2ScrollTriggers.push(tl.scrollTrigger);
             }
         });
