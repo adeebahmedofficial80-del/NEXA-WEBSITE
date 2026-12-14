@@ -77,13 +77,38 @@
                     <span class="nx-status-dot"></span>
                     <span>NEXA AI — YOUR PERSONAL AI VOICE COMPANION</span>
                 </div>
-                <h1 class="nx-hero__title" id="heroTitle">NEXA AI</h1>
+                <h1 class="nx-hero__title" id="heroTitle" aria-label="NEXA AI">
+                    <span class="nx-sr-only">NEXA AI</span>
+                    <svg class="nx-wordmark" viewBox="0 0 568 96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="nxWordmarkGrad" x1="0%" y1="0%" x2="100%" y2="85%">
+                                <stop offset="0%" stop-color="#8FA4B8"/>
+                                <stop offset="30%" stop-color="#D7E8F5"/>
+                                <stop offset="62%" stop-color="#76CBF5"/>
+                                <stop offset="100%" stop-color="#4A7CA5"/>
+                            </linearGradient>
+                        </defs>
+                        <g stroke="url(#nxWordmarkGrad)" stroke-width="3.8" stroke-linecap="butt" stroke-linejoin="bevel">
+                            <!-- N -->
+                            <path class="nx-wordmark__glyph" d="M16 82 L16 14 L84 82 L84 14"/>
+                            <!-- E (3 parallel floating bars) -->
+                            <line class="nx-wordmark__glyph" x1="116" y1="15.9" x2="182" y2="15.9"/>
+                            <line class="nx-wordmark__glyph" x1="116" y1="48" x2="182" y2="48"/>
+                            <line class="nx-wordmark__glyph" x1="116" y1="80.1" x2="182" y2="80.1"/>
+                            <!-- X -->
+                            <line class="nx-wordmark__glyph" x1="214" y1="14" x2="280" y2="82"/>
+                            <line class="nx-wordmark__glyph" x1="280" y1="14" x2="214" y2="82"/>
+                            <!-- A -->
+                            <path class="nx-wordmark__glyph" d="M306 82 L342 14 L378 82"/>
+                            <!-- A (AI) -->
+                            <path class="nx-wordmark__glyph" d="M448 82 L484 14 L520 82"/>
+                            <!-- I (AI) -->
+                            <line class="nx-wordmark__glyph" x1="552" y1="14" x2="552" y2="82"/>
+                        </g>
+                    </svg>
+                </h1>
                 <p class="nx-hero__statement" id="heroStatement">YOUR VOICE. YOUR WORLD. ONE AI.</p>
-                <p class="nx-hero__copy" id="heroCopy">
-                    If Alexa was yesterday&rsquo;s home assistant, Nexa AI is tomorrow&rsquo;s LIFE assistant.<br>
-                    No screen. No distraction. Always with you, always there for you.<br>
-                    Connected across your pocket device, Android phone, Windows laptop, Chrome, and smart home.
-                </p>
+                <p class="nx-hero__copy" id="heroCopy">Screenless intelligence across pocket, desktop, browser, and home.</p>
                 <div class="nx-hero__actions" id="heroActions">
                     <a href="#productSection" class="nx-btn nx-btn--primary" id="btnHeroExplore">EXPLORE THE DEVICE</a>
                     <a href="#commandSection" class="nx-btn nx-btn--ghost" id="btnHeroSeeAction">SEE IT IN ACTION</a>

@@ -273,8 +273,7 @@ ul { list-style: none; }
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding-top: 96px;
-    padding-bottom: 112px;
+    padding: 96px 24px 36px;
     overflow: hidden;
 }
 .nx-hero__bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -340,36 +339,53 @@ ul { list-style: none; }
     color: rgba(255,255,255,0.55);
     margin-bottom: 24px;
 }
+.nx-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
 .nx-hero__title {
-    font-size: clamp(64px, 11vw, 140px);
-    font-weight: 500;
-    letter-spacing: clamp(6px, 1.5vw, 16px);
-    line-height: 1.0;
-    margin-bottom: 18px;
-    color: var(--white-2);
-    text-shadow: 0 0 60px rgba(0,229,255,0.2);
+    margin: 0 auto 22px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.nx-wordmark {
+    width: min(580px, 86vw);
+    height: auto;
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 0 22px rgba(118, 203, 245, 0.14));
 }
 .nx-hero__statement {
-    font-size: clamp(16px, 2.5vw, 26px);
-    font-weight: 600;
-    letter-spacing: 4px;
+    font-size: clamp(13px, 1.8vw, 19px);
+    font-weight: 500;
+    letter-spacing: clamp(3px, 0.5vw, 5.5px);
     text-transform: uppercase;
-    color: var(--nexa-cyan);
-    margin-bottom: 22px;
-    text-shadow: 0 0 20px rgba(0,229,255,0.4);
+    color: rgba(186, 230, 253, 0.78);
+    margin-bottom: 14px;
+    text-shadow: none;
 }
 .nx-hero__copy {
-    font-size: clamp(16px, 1.8vw, 20px);
-    line-height: 1.9;
-    color: rgba(255,255,255,0.65);
-    margin-bottom: 44px;
+    font-size: clamp(14.5px, 1.45vw, 17px);
+    line-height: 1.6;
+    color: rgba(203, 213, 225, 0.62);
+    max-width: 560px;
+    margin: 0 auto 36px;
 }
 .nx-hero__actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 .nx-hero__scroll-cue {
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
+    position: relative;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    margin-top: 38px;
     z-index: 2;
     display: flex;
     flex-direction: column;

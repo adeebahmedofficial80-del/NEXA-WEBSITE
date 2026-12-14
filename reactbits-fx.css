@@ -100,15 +100,15 @@
     transform: translateY(0) rotateX(0deg);
 }
 
-/* ShinyText (React Bits animated specular sheen) */
+/* ShinyText (React Bits animated specular sheen — blended slate/ice-sky palette) */
 .rb-shiny-text {
     background-image: linear-gradient(
         115deg,
-        rgba(225, 246, 255, 0.78) 0%,
-        rgba(0, 229, 255, 0.96) 36%,
-        #ffffff 50%,
-        rgba(139, 92, 246, 0.95) 64%,
-        rgba(225, 246, 255, 0.78) 100%
+        rgba(148, 163, 184, 0.88) 0%,
+        rgba(125, 211, 252, 0.92) 38%,
+        rgba(241, 245, 249, 0.98) 50%,
+        rgba(125, 211, 252, 0.92) 62%,
+        rgba(148, 163, 184, 0.88) 100%
     );
     background-size: 240% 100%;
     -webkit-background-clip: text;

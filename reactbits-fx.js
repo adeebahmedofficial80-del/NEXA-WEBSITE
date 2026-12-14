@@ -765,20 +765,41 @@
 
         blurTargets.forEach(wrapBlurWords);
 
-        // B. SplitText on Hero Title ("NEXA AI") — apply gradient directly per inline-block char
+        // B. Hero Title: Preserve custom SVG geometric wordmark or apply SplitText
         const heroTitle = document.getElementById('heroTitle');
         if (heroTitle && !heroTitle.dataset.rbSplitDone) {
             heroTitle.dataset.rbSplitDone = '1';
-            const txt = heroTitle.textContent.trim();
-            heroTitle.textContent = '';
-            Array.from(txt).forEach((ch, idx) => {
-                const span = document.createElement('span');
-                span.className = ch === ' ' ? 'rb-split-char' : 'rb-split-char rb-split-char--grad';
-                span.textContent = ch === ' ' ? '\u00A0' : ch;
-                span.style.transitionDelay = `${idx * 45}ms`;
-                heroTitle.appendChild(span);
-            });
-            requestAnimationFrame(() => heroTitle.classList.add('rb-split-in'));
+            const glyphs = heroTitle.querySelectorAll('.nx-wordmark__glyph');
+            if (glyphs.length) {
+                glyphs.forEach((glyph, idx) => {
+                    try {
+                        const len = typeof glyph.getTotalLength === 'function' ? Math.ceil(glyph.getTotalLength()) : 160;
+                        if (!reduce) {
+                            glyph.style.strokeDasharray = `${len}`;
+                            glyph.style.strokeDashoffset = `${len}`;
+                            glyph.style.opacity = '0';
+                            glyph.style.transition = `stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1) ${idx * 75}ms, opacity 0.45s ease ${idx * 75}ms`;
+                        }
+                    } catch (_) {}
+                });
+                requestAnimationFrame(() => {
+                    glyphs.forEach(glyph => {
+                        glyph.style.strokeDashoffset = '0';
+                        glyph.style.opacity = '1';
+                    });
+                });
+            } else {
+                const txt = heroTitle.textContent.trim();
+                heroTitle.textContent = '';
+                Array.from(txt).forEach((ch, idx) => {
+                    const span = document.createElement('span');
+                    span.className = ch === ' ' ? 'rb-split-char' : 'rb-split-char rb-split-char--grad';
+                    span.textContent = ch === ' ' ? '\u00A0' : ch;
+                    span.style.transitionDelay = `${idx * 45}ms`;
+                    heroTitle.appendChild(span);
+                });
+                requestAnimationFrame(() => heroTitle.classList.add('rb-split-in'));
+            }
         }
 
         // ShinyText on Hero Statement
