@@ -15,8 +15,71 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+                var isReload = nav ? nav.type === 'reload' : (performance.navigation && performance.navigation.type === 1);
+                var hash = window.location.hash || '';
+                var params = new URLSearchParams(window.location.search || '');
+                var seen = sessionStorage.getItem('nexa_intro_seen') === '1';
+                var forceIntro = params.get('intro') === '1';
+                if (forceIntro || (!isReload && !seen && !hash && params.get('phase') !== '2')) {
+                    document.documentElement.classList.add('nx-has-intro');
+                }
+            } catch (_) {}
+        })();
+    </script>
 </head>
 <body>
+
+    <!-- ======================================================
+         INTRO VIDEO STAGE (New Tab / First Entry Only)
+         ====================================================== -->
+    <div class="intro-overlay" id="introOverlay" aria-label="Nexa AI Intro Experience">
+        <video class="intro-overlay__video" id="introVideo" playsinline preload="auto" disablePictureInPicture>
+            <source src="assets/video/intro.mp4" type="video/mp4">
+        </video>
+        <div class="intro-overlay__vignette" aria-hidden="true"></div>
+
+        <div class="intro-brand">
+            <img src="assets/logo/favicon-48x48.png" alt="Nexa AI Logo" class="intro-brand__img">
+            <span class="intro-brand__text">NEXA AI</span>
+        </div>
+
+        <button type="button" class="intro-sound-hint" id="introSoundHint" hidden aria-label="Enable intro video audio">
+            <span class="intro-sound-hint__dot"></span>
+            <span>Click anywhere for audio</span>
+        </button>
+
+        <button type="button" class="intro-skip-btn" id="btnSkipIntro" aria-label="Skip intro video">
+            <span>SKIP</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="5 4 15 12 5 20 5 4"></polyline>
+                <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+        </button>
+
+        <div class="intro-progress" aria-hidden="true">
+            <div class="intro-progress__fill" id="introProgressFill"></div>
+        </div>
+
+        <div class="divein-container" id="diveInContainer">
+            <button class="divein-btn" id="btnDiveIn" type="button" aria-label="Dive In to Nexa AI">
+                <span class="divein-btn__text">DIVE IN</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- DIVE IN LOGO EXPLOSION TRANSITION OVERLAY -->
+    <div class="dive-transition" id="diveTransition" aria-hidden="true">
+        <div class="dive-transition__veil" id="diveVeil"></div>
+        <canvas class="dive-transition__burst" id="diveBurstCanvas"></canvas>
+        <div class="dive-transition__flash" id="diveFlash"></div>
+        <div class="dive-transition__logo" id="diveLogoZoom">
+            <img src="assets/logo/icon-512x512.png" alt="Nexa AI Logo" class="dive-transition__logo-img">
+        </div>
+    </div>
 
     <!-- ======================================================
          OFFICIAL NEXA AI WEBSITE (Primary Entry)
