@@ -1119,21 +1119,19 @@ html.nx-has-intro .official-site {
     box-shadow: 0 30px 80px rgba(0,0,0,0.5);
     aspect-ratio: 16/9;
 }
-.nx-video {
+.nx-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nx-video-hold {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
-    background: #05070A;
-}
-.nx-video--active {
+    pointer-events: none;
+    opacity: 0;
     z-index: 2;
 }
-.nx-video--standby {
-    z-index: 1;
-    pointer-events: none;
+.nx-video-hold--visible {
+    opacity: 1;
 }
 .nx-video-reset {
     position: absolute;
