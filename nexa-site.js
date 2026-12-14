@@ -627,12 +627,13 @@
             return;
         }
 
-        const introOverlay    = document.getElementById('introOverlay');
-        const introVideo      = document.getElementById('introVideo');
-        const btnSkipIntro    = document.getElementById('btnSkipIntro');
-        const btnIntroMute    = document.getElementById('btnIntroMute');
-        const btnIntroRotate  = document.getElementById('btnIntroRotate');
-        const introMuteIcon   = document.getElementById('introMuteIcon');
+        const introOverlay       = document.getElementById('introOverlay');
+        const introVideo         = document.getElementById('introVideo');
+        const btnSkipIntro       = document.getElementById('btnSkipIntro');
+        const btnIntroMute       = document.getElementById('btnIntroMute');
+        const btnIntroFullscreen = document.getElementById('btnIntroFullscreen');
+        const btnExitIntroFs     = document.getElementById('btnExitIntroFs');
+        const introMuteIcon      = document.getElementById('introMuteIcon');
         const introMuteLabel  = document.getElementById('introMuteLabel');
         const progressFill    = document.getElementById('introProgressFill');
         const diveInContainer = document.getElementById('diveInContainer');
@@ -680,12 +681,86 @@
             }, 60);
         };
 
-        if (btnIntroRotate) {
-            btnIntroRotate.addEventListener('click', (e) => {
+        let isFsActive = false;
+        let usingNativeFs = false;
+
+        const enterIntroFullscreen = async () => {
+            if (isFsActive) return;
+            isFsActive = true;
+            introOverlay.classList.add('intro-overlay--fullscreen');
+            if (btnExitIntroFs) btnExitIntroFs.hidden = false;
+            if (btnIntroFullscreen) btnIntroFullscreen.setAttribute('aria-pressed', 'true');
+
+            try {
+                if (introOverlay.requestFullscreen) {
+                    await introOverlay.requestFullscreen({ navigationUI: 'hide' });
+                    usingNativeFs = true;
+                } else if (introOverlay.webkitRequestFullscreen) {
+                    introOverlay.webkitRequestFullscreen();
+                    usingNativeFs = true;
+                }
+            } catch (_) {
+                usingNativeFs = false;
+            }
+
+            if (screen.orientation && screen.orientation.lock) {
+                try {
+                    await screen.orientation.lock('landscape');
+                    introOverlay.classList.add('intro-overlay--os-landscape');
+                } catch (_) {
+                    introOverlay.classList.remove('intro-overlay--os-landscape');
+                }
+            }
+        };
+
+        const exitIntroFullscreen = async () => {
+            if (!isFsActive) return;
+            isFsActive = false;
+            usingNativeFs = false;
+            introOverlay.classList.remove('intro-overlay--fullscreen', 'intro-overlay--os-landscape');
+            if (btnExitIntroFs) btnExitIntroFs.hidden = true;
+            if (btnIntroFullscreen) btnIntroFullscreen.setAttribute('aria-pressed', 'false');
+
+            if (screen.orientation && screen.orientation.unlock) {
+                try { screen.orientation.unlock(); } catch (_) {}
+            }
+            try {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    await document.exitFullscreen();
+                } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            } catch (_) {}
+        };
+
+        const onNativeFsChange = () => {
+            const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+            if (!fsEl && usingNativeFs && isFsActive) {
+                exitIntroFullscreen();
+            }
+        };
+        document.addEventListener('fullscreenchange', onNativeFsChange);
+        document.addEventListener('webkitfullscreenchange', onNativeFsChange);
+
+        if (btnIntroFullscreen) {
+            btnIntroFullscreen.addEventListener('click', (e) => {
                 e.stopPropagation();
-                const rotated = introOverlay.classList.toggle('intro-overlay--rotated');
-                btnIntroRotate.classList.toggle('intro-icon-btn--active', rotated);
-                btnIntroRotate.setAttribute('aria-pressed', String(rotated));
+                if (!introUserMuted && introVideo.muted) {
+                    if (introUnmuteCleanup) introUnmuteCleanup();
+                    introUnlocked = true;
+                    introVideo.muted = false;
+                    introVideo.volume = 1.0;
+                    ensureIntroPlaysCleanly();
+                    syncIntroMuteUI();
+                }
+                enterIntroFullscreen();
+            });
+        }
+
+        if (btnExitIntroFs) {
+            btnExitIntroFs.addEventListener('click', (e) => {
+                e.stopPropagation();
+                exitIntroFullscreen();
             });
         }
 
@@ -769,7 +844,7 @@
                         let handledUnlock = false;
                         const unlockAudio = (e) => {
                             if (handledUnlock) return;
-                            if (e && e.target && e.target.closest && e.target.closest('#btnSkipIntro, #btnDiveIn, #btnIntroRotate, #btnIntroMute')) {
+                            if (e && e.target && e.target.closest && e.target.closest('#btnSkipIntro, #btnDiveIn, #btnIntroMute, #btnExitIntroFs')) {
                                 return;
                             }
                             handledUnlock = true;
@@ -851,17 +926,13 @@
             diveLogoImg.decode().catch(() => {});
         }
 
-        // Press DIVE IN -> Reset rotation back to portrait + Locked 60/120fps Logo Explosion into Hero
+        // Press DIVE IN -> Exit fullscreen back to portrait + Locked 60/120fps Logo Explosion into Hero
         btnDiveIn.addEventListener('click', () => {
             if (isDiving) return;
             isDiving = true;
 
             if (introUnmuteCleanup) introUnmuteCleanup();
-            introOverlay.classList.remove('intro-overlay--rotated');
-            if (btnIntroRotate) {
-                btnIntroRotate.classList.remove('intro-icon-btn--active');
-                btnIntroRotate.setAttribute('aria-pressed', 'false');
-            }
+            exitIntroFullscreen();
             try { introVideo.pause(); introVideo.muted = true; } catch (_) {}
 
             // Play dive impact chime (BGM starts inside bootOfficialSite welcoming the user)

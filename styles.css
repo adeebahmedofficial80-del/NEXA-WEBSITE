@@ -86,20 +86,42 @@ html.nx-has-intro .official-site {
     object-fit: cover;
     display: block;
     background: #05070A;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.intro-overlay.intro-overlay--rotated .intro-overlay__video {
+.intro-overlay.intro-overlay--fullscreen {
     position: fixed;
-    top: 50%;
-    left: 50%;
-    z-index: 9001;
-    width: 100vh;
-    width: 100dvh;
-    height: 100vw;
-    max-width: none;
-    max-height: none;
+    inset: 0;
+    z-index: 9995;
+    background: #000000;
+}
+.intro-overlay.intro-overlay--fullscreen .intro-overlay__video {
+    width: 100%;
+    height: 100%;
     object-fit: contain;
-    transform: translate(-50%, -50%) rotate(90deg);
+    transform: none;
+}
+.intro-overlay.intro-overlay--fullscreen .intro-brand,
+.intro-overlay.intro-overlay--fullscreen .intro-actions,
+.intro-overlay.intro-overlay--fullscreen .intro-overlay__vignette {
+    display: none;
+}
+.intro-overlay.intro-overlay--fullscreen .divein-container {
+    z-index: 9999;
+}
+@media (orientation: portrait) {
+    .intro-overlay.intro-overlay--fullscreen:not(.intro-overlay--os-landscape) .intro-overlay__video {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        z-index: 9996;
+        width: 100vh;
+        width: 100dvh;
+        height: 100vw;
+        max-width: none;
+        max-height: none;
+        object-fit: contain;
+        transform: translate(-50%, -50%) rotate(90deg);
+    }
 }
 .intro-overlay__vignette {
     position: absolute;
@@ -165,14 +187,37 @@ html.nx-has-intro .official-site {
     border-color: rgba(255, 255, 255, 0.14);
     color: rgba(248, 250, 252, 0.62);
 }
-.intro-icon-btn--rotate {
+.intro-icon-btn--fullscreen {
     display: none;
     padding: 8px 10px;
 }
-.intro-icon-btn--active {
+.intro-exit-fs-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(5, 7, 10, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+.intro-exit-fs-btn:hover {
     border-color: var(--nexa-cyan);
-    background: rgba(0, 229, 255, 0.18);
-    color: var(--nexa-cyan);
+    background: rgba(0, 229, 255, 0.2);
+}
+.intro-exit-fs-btn[hidden] {
+    display: none;
 }
 .intro-skip-btn {
     display: inline-flex;
@@ -1593,7 +1638,7 @@ html.nx-has-intro .official-site {
     .nx-tiers__grid { grid-template-columns: 1fr; max-width: 480px; }
     .nx-product__img { max-width: 420px; max-height: 55vh; }
     .nx-company__stats { grid-template-columns: 1fr; }
-    .intro-icon-btn--rotate { display: inline-flex; }
+    .intro-icon-btn--fullscreen { display: inline-flex; }
 }
 
 @media (max-width: 767px) {

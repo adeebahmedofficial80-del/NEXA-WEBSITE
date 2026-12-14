@@ -54,11 +54,12 @@
                 <span class="intro-icon-btn__emoji" id="introMuteIcon" aria-hidden="true">🔊</span>
                 <span class="intro-icon-btn__label" id="introMuteLabel">SOUND</span>
             </button>
-            <button type="button" class="intro-icon-btn intro-icon-btn--rotate" id="btnIntroRotate" aria-label="Rotate intro video to landscape view" aria-pressed="false" title="Rotate Video">
+            <button type="button" class="intro-icon-btn intro-icon-btn--fullscreen" id="btnIntroFullscreen" aria-label="Enter horizontal fullscreen mode" aria-pressed="false" title="Fullscreen Mode">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M16.47 2.05A10 10 0 0 1 22 12"/>
-                    <path d="M21 7v5h-5"/>
-                    <rect x="3" y="8" width="13" height="13" rx="2"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <polyline points="9 21 3 21 3 15"/>
+                    <line x1="21" y1="3" x2="14" y2="10"/>
+                    <line x1="3" y1="21" x2="10" y2="14"/>
                 </svg>
             </button>
             <button type="button" class="intro-skip-btn" id="btnSkipIntro" aria-label="Skip intro video">
@@ -69,6 +70,14 @@
                 </svg>
             </button>
         </div>
+
+        <button type="button" class="intro-exit-fs-btn" id="btnExitIntroFs" hidden aria-label="Exit fullscreen mode" title="Exit Fullscreen">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+            <span>EXIT</span>
+        </button>
 
         <div class="intro-progress" aria-hidden="true">
             <div class="intro-progress__fill" id="introProgressFill"></div>
