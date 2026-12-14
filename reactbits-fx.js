@@ -772,20 +772,18 @@
             const glyphs = heroTitle.querySelectorAll('.nx-wordmark__glyph');
             if (glyphs.length) {
                 glyphs.forEach((glyph, idx) => {
-                    try {
-                        const len = typeof glyph.getTotalLength === 'function' ? Math.ceil(glyph.getTotalLength()) : 160;
-                        if (!reduce) {
-                            glyph.style.strokeDasharray = `${len}`;
-                            glyph.style.strokeDashoffset = `${len}`;
-                            glyph.style.opacity = '0';
-                            glyph.style.transition = `stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1) ${idx * 75}ms, opacity 0.45s ease ${idx * 75}ms`;
-                        }
-                    } catch (_) {}
+                    if (!reduce) {
+                        glyph.style.opacity = '0';
+                        glyph.style.transform = 'translateY(14px)';
+                        glyph.style.transition = `transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) ${idx * 70}ms, opacity 0.52s ease ${idx * 70}ms`;
+                    }
                 });
                 requestAnimationFrame(() => {
-                    glyphs.forEach(glyph => {
-                        glyph.style.strokeDashoffset = '0';
-                        glyph.style.opacity = '1';
+                    requestAnimationFrame(() => {
+                        glyphs.forEach(glyph => {
+                            glyph.style.transform = 'translateY(0)';
+                            glyph.style.opacity = '1';
+                        });
                     });
                 });
             } else {

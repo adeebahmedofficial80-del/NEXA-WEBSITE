@@ -79,31 +79,38 @@
                 </div>
                 <h1 class="nx-hero__title" id="heroTitle" aria-label="NEXA AI">
                     <span class="nx-sr-only">NEXA AI</span>
-                    <svg class="nx-wordmark" viewBox="0 0 568 96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+                    <svg class="nx-wordmark" viewBox="0 0 548 96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
                         <defs>
-                            <linearGradient id="nxWordmarkGrad" x1="0%" y1="0%" x2="100%" y2="85%">
-                                <stop offset="0%" stop-color="#8FA4B8"/>
-                                <stop offset="30%" stop-color="#D7E8F5"/>
-                                <stop offset="62%" stop-color="#76CBF5"/>
-                                <stop offset="100%" stop-color="#4A7CA5"/>
+                            <linearGradient id="nxWordmarkGrad" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="548" y2="82">
+                                <stop offset="0%" stop-color="#9CB1C4"/>
+                                <stop offset="32%" stop-color="#E2EFF8"/>
+                                <stop offset="66%" stop-color="#7FD3F7"/>
+                                <stop offset="100%" stop-color="#5B8EB8"/>
                             </linearGradient>
+                            <clipPath id="nxCapClip">
+                                <rect x="0" y="14" width="548" height="68"/>
+                            </clipPath>
                         </defs>
-                        <g stroke="url(#nxWordmarkGrad)" stroke-width="3.8" stroke-linecap="butt" stroke-linejoin="bevel">
+                        <g clip-path="url(#nxCapClip)" stroke="url(#nxWordmarkGrad)" stroke-width="9.5" stroke-linecap="butt" stroke-linejoin="miter">
                             <!-- N -->
-                            <path class="nx-wordmark__glyph" d="M16 82 L16 14 L84 82 L84 14"/>
-                            <!-- E (3 parallel floating bars) -->
-                            <line class="nx-wordmark__glyph" x1="116" y1="15.9" x2="182" y2="15.9"/>
-                            <line class="nx-wordmark__glyph" x1="116" y1="48" x2="182" y2="48"/>
-                            <line class="nx-wordmark__glyph" x1="116" y1="80.1" x2="182" y2="80.1"/>
+                            <path class="nx-wordmark__glyph" d="M16 86 L16 14 L82 82 L82 10"/>
+                            <!-- Ξ (3 equal-thickness parallel horizontal bars) -->
+                            <g class="nx-wordmark__glyph">
+                                <line x1="110" y1="18.75" x2="176" y2="18.75"/>
+                                <line x1="110" y1="48" x2="176" y2="48"/>
+                                <line x1="110" y1="77.25" x2="176" y2="77.25"/>
+                            </g>
                             <!-- X -->
-                            <line class="nx-wordmark__glyph" x1="214" y1="14" x2="280" y2="82"/>
-                            <line class="nx-wordmark__glyph" x1="280" y1="14" x2="214" y2="82"/>
-                            <!-- A -->
-                            <path class="nx-wordmark__glyph" d="M306 82 L342 14 L378 82"/>
-                            <!-- A (AI) -->
-                            <path class="nx-wordmark__glyph" d="M448 82 L484 14 L520 82"/>
+                            <g class="nx-wordmark__glyph">
+                                <line x1="204" y1="10" x2="270" y2="86"/>
+                                <line x1="270" y1="10" x2="204" y2="86"/>
+                            </g>
+                            <!-- Λ -->
+                            <path class="nx-wordmark__glyph" d="M292 86 L329 14 L366 86"/>
+                            <!-- Λ (AI) -->
+                            <path class="nx-wordmark__glyph" d="M428 86 L465 14 L502 86"/>
                             <!-- I (AI) -->
-                            <line class="nx-wordmark__glyph" x1="552" y1="14" x2="552" y2="82"/>
+                            <line class="nx-wordmark__glyph" x1="532" y1="10" x2="532" y2="86"/>
                         </g>
                     </svg>
                 </h1>
