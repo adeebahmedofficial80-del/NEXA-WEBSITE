@@ -2124,3 +2124,316 @@ ul { list-style: none; }
     }
 }
 
+/* ================================================================
+   PDF SPECIFICATION PANELS (Inventory, Emotions, BOM, Dashboard, Guardrails, Creator)
+   ================================================================ */
+.nx-inventory {
+    max-width: 1160px;
+    width: 100%;
+    margin: 56px auto 0;
+    position: relative;
+    z-index: 4;
+}
+.nx-inventory__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+.nx-inv-tab {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.65);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+.nx-inv-tab:hover {
+    border-color: rgba(0, 229, 255, 0.4);
+    color: #fff;
+}
+.nx-inv-tab--active {
+    background: rgba(0, 229, 255, 0.12);
+    border-color: var(--nexa-cyan);
+    color: var(--nexa-cyan);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.2);
+}
+.nx-inv-panel {
+    display: none;
+    background: rgba(13, 17, 23, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    backdrop-filter: blur(12px);
+}
+.nx-inv-panel--active {
+    display: block;
+}
+.nx-inv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+.nx-inv-grid--2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+.nx-inv-card {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+}
+.nx-inv-card__badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: var(--nexa-cyan);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+.nx-inv-card__badge--violet {
+    color: var(--nexa-violet);
+}
+.nx-inv-card__badge--amber {
+    color: #F5B94C;
+}
+.nx-inv-card__title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--white-2);
+    margin-bottom: 8px;
+}
+.nx-inv-card__text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.65);
+}
+.nx-inv-card__code {
+    margin-top: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.55;
+    color: rgba(0, 229, 255, 0.85);
+    background: rgba(0, 0, 0, 0.35);
+    padding: 8px 10px;
+    border-radius: 6px;
+    word-break: break-word;
+}
+.nx-inv-note {
+    margin-top: 18px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.025);
+    border-left: 3px solid var(--nexa-cyan);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.62);
+}
+
+/* Emotion-Reactive Edge Lighting Matrix */
+.nx-emotion-strip {
+    margin-top: 24px;
+    padding: 20px 24px;
+    background: rgba(13, 17, 23, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-lg);
+}
+.nx-emotion-strip__title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--nexa-cyan);
+    margin-bottom: 14px;
+}
+.nx-emotion-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+.nx-emotion-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.8);
+}
+.nx-emotion-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 10px currentColor;
+}
+
+/* Prototype Hardware BOM Accordion / Grid */
+.nx-bom {
+    margin-top: 32px;
+    background: rgba(13, 17, 23, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+}
+.nx-bom summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--white-2);
+}
+.nx-bom summary::-webkit-details-marker { display: none; }
+.nx-bom__tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: var(--nexa-cyan);
+    text-transform: uppercase;
+}
+.nx-bom__cols {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+.nx-bom__heading {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--nexa-cyan);
+    margin-bottom: 12px;
+}
+.nx-bom__list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-left: 18px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.68);
+}
+.nx-bom__list strong {
+    color: var(--white-2);
+}
+
+/* Nexa Hub Full Control Dashboard Strip */
+.nx-hub-dash {
+    margin-top: 32px;
+    background: rgba(17, 22, 29, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-lg);
+    padding: 26px 28px;
+}
+.nx-hub-dash__title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--nexa-cyan);
+    margin-bottom: 16px;
+}
+.nx-hub-dash__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+.nx-hub-dash__item {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+.nx-hub-dash__item strong {
+    display: block;
+    font-size: 13px;
+    color: var(--white-2);
+    margin-bottom: 4px;
+}
+.nx-hub-dash__item span {
+    font-size: 12px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Privacy Guardrails & Audit Status Strip */
+.nx-guardrails {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+.nx-guardrails__box {
+    background: rgba(13, 17, 23, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+}
+.nx-guardrails__box h4 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--nexa-cyan);
+    margin-bottom: 12px;
+}
+.nx-guardrails__box ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.65);
+}
+.nx-guardrails__box strong { color: var(--white-2); }
+
+/* Creator Contact Links */
+.nx-creator-contact {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+}
+.nx-creator-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.07);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    color: var(--white-2);
+    font-size: 13px;
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.2s;
+}
+.nx-creator-pill:hover {
+    border-color: var(--nexa-cyan);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 960px) {
+    .nx-inv-grid,
+    .nx-inv-grid--2,
+    .nx-emotion-grid,
+    .nx-bom__cols,
+    .nx-guardrails {
+        grid-template-columns: 1fr;
+    }
+}
+
+

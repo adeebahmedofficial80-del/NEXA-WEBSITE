@@ -181,15 +181,15 @@
     const phase2ScrollTriggers = [];
 
     // ============================================================
-    // FEATURE DEFINITIONS (7 Core + 4 Supporting, NO Privacy/Hub)
+    // FEATURE DEFINITIONS (7 Core + 8 Supporting Constellation Nodes)
     // ============================================================
     const FEATURES = [
         // ── CORE FEATURES (Closer to Nexa, Cyan/Blue themed) ──
         {
             id: 'hybrid',
             type: 'core',
-            title: 'Hybrid AI Intelligence',
-            desc: 'Cloud + on-device intelligence working in concert.',
+            title: 'Multi-AI Cloud Intelligence',
+            desc: 'Gemini, OpenAI, Grok, Perplexity & OpenRouter united through one voice.',
             color: '#00E5FF',
             icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><circle cx="12" cy="13" r="2"/></svg>`
         },
@@ -197,15 +197,15 @@
             id: 'memory',
             type: 'core',
             title: 'Smart Audio Memory Mode',
-            desc: 'Continuous meeting transcription, synthesis and recall.',
+            desc: 'Records meetings & voice notes, transcribes speech, extracts action items & recalls context.',
             color: '#00E5FF',
             icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`
         },
         {
             id: 'smarthome',
             type: 'core',
-            title: 'Smart Home Control',
-            desc: 'Natural spatial control of lighting, climate and audio.',
+            title: 'Smart Home & Tinxy Control',
+            desc: 'Voice control over lights, fans, AC, TV, plugs & Tinxy relays without extra hubs.',
             color: '#00E5FF',
             icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`
         },
@@ -213,67 +213,99 @@
             id: 'lighting',
             type: 'core',
             title: 'Emotion-Reactive Edge Lighting',
-            desc: 'Dynamic edge expressions responsive to context and emotion.',
+            desc: 'WS2812B LED glow shifts across 8 colors matching mood, curiosity & urgency.',
             color: '#00E5FF',
             icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`
-        },
-        {
-            id: 'hotspot',
-            type: 'core',
-            title: 'Portable Broadband & Hotspot Mode',
-            desc: 'High-speed wireless connectivity wherever Nexa travels.',
-            color: '#00E5FF',
-            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>`
-        },
-        {
-            id: 'crossapp',
-            type: 'core',
-            title: 'Cross-App Connections',
-            desc: 'Bridges personal digital tools into unified workflows.',
-            color: '#00E5FF',
-            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>`
         },
         {
             id: 'universal',
             type: 'core',
             title: 'Universal Device Control',
-            desc: 'Unified multi-device command orchestration across rooms.',
+            desc: 'Routes commands across Android (ADB), Windows laptop & Chrome Profile 5 bridges.',
             color: '#00E5FF',
             icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24M14.83 14.83l4.24 4.24M14.83 9.17l4.24-4.24M4.93 19.07l4.24-4.24"/></svg>`
         },
-
-        // ── SUPPORTING FEATURES (Farther from Nexa, Violet themed) ──
         {
-            id: 'voice',
-            type: 'supporting',
-            title: 'Voice Personalisation',
-            desc: 'Adaptive speech models tuned to your unique vocal tone.',
-            color: '#8B5CF6',
-            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/></svg>`
+            id: 'crossapp',
+            type: 'core',
+            title: 'Cross-App & Service Bridges',
+            desc: 'Gmail, Calendar, Drive, Todoist, Telegram, GitHub, Tavily, NewsData & Alpha Vantage.',
+            color: '#00E5FF',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>`
         },
         {
             id: 'character',
-            type: 'supporting',
-            title: 'Character Personalisation',
-            desc: 'Configurable companion personas for learning, work and coaching.',
-            color: '#8B5CF6',
+            type: 'core',
+            title: 'Voice & Character Personas',
+            desc: '75-language voice library + Gandhiji, APJ Abdul Kalam, Vivekananda, Einstein & Coach modes.',
+            color: '#00E5FF',
             icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>`
+        },
+
+        // ── SUPPORTING FEATURES (Outer Ring, Violet themed) ──
+        {
+            id: 'gnss',
+            type: 'supporting',
+            title: 'Offline Multi-GNSS Location',
+            desc: 'Quectel L89 dual-band GPS, Galileo, QZSS & NavIC (~1.8m precision, zero internet).',
+            color: '#8B5CF6',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`
+        },
+        {
+            id: 'offline_rtc',
+            type: 'supporting',
+            title: 'Offline RTC & Music Player',
+            desc: 'DS3231 precision real-time clock, alarms/timers & 32GB microSD offline music playback.',
+            color: '#8B5CF6',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`
         },
         {
             id: 'earphone',
             type: 'supporting',
-            title: 'Bluetooth Earphone Mode',
-            desc: 'Ultra-low-latency private audio channel to connected earbuds.',
+            title: 'Bluetooth Audio & Earphones',
+            desc: 'Private two-way Bluetooth earphone mode and wireless laptop/phone speakerphone bridge.',
             color: '#8B5CF6',
             icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>`
         },
         {
+            id: 'tts_voice',
+            type: 'supporting',
+            title: 'Human-Like Text-to-Voice',
+            desc: 'Converts written scripts, greetings & announcements into emotionally expressive speech.',
+            color: '#8B5CF6',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/></svg>`
+        },
+        {
             id: 'automation',
             type: 'supporting',
-            title: 'Routine Automation',
-            desc: 'Complex multi-step actions executed from a single phrase.',
+            title: 'Routine Automation Studio',
+            desc: 'Good Morning, Night, Movie & Work routines plus 8-step safe DesktopWorkflows.',
             color: '#8B5CF6',
             icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`
+        },
+        {
+            id: 'vision_ocr',
+            type: 'supporting',
+            title: 'Screen Vision & Local OCR',
+            desc: 'Reads unlocked Android & Windows screens locally, extracts text & translates UI.',
+            color: '#8B5CF6',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`
+        },
+        {
+            id: 'dev_agent',
+            type: 'supporting',
+            title: 'AI Coding & VS Code Agent',
+            desc: 'Inspects workspaces, writes & debugs code, runs scripts, checks syntax & builds tests.',
+            color: '#8B5CF6',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`
+        },
+        {
+            id: 'safety_haptics',
+            type: 'supporting',
+            title: 'Motion, Haptics & Safety Gates',
+            desc: 'Bosch BMI270 gesture sensing, coin LRA tactile alerts, Emergency SOS & confirmation locks.',
+            color: '#8B5CF6',
+            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`
         }
     ];
 
@@ -408,6 +440,7 @@
         initHeroReveal();
         initHero3DCanvas();
         initFeatureNetwork();
+        initCapabilityInventoryTabs();
         initCommandExperience();
         initIntentActionSection();
         initSectionAnimations();
@@ -534,8 +567,8 @@
         const nodeCoordinates = {};
 
         // Core nodes (7 items on inner ellipse)
-        const rCoreX = 280;
-        const rCoreY = 190;
+        const rCoreX = 255;
+        const rCoreY = 172;
         coreFeatures.forEach((feat, i) => {
             // Distribute angles evenly with slight offset
             const angle = (i / coreFeatures.length) * (Math.PI * 2) - Math.PI / 2;
@@ -544,11 +577,11 @@
             nodeCoordinates[feat.id] = { x, y, feat, angle };
         });
 
-        // Supporting nodes (4 items on outer perimeter)
-        const rSuppX = 420;
-        const rSuppY = 270;
+        // Supporting nodes (8 items on outer perimeter)
+        const rSuppX = 430;
+        const rSuppY = 278;
         suppFeatures.forEach((feat, i) => {
-            const angle = (i / suppFeatures.length) * (Math.PI * 2) - Math.PI / 4;
+            const angle = (i / suppFeatures.length) * (Math.PI * 2) - Math.PI / 8;
             const x = Math.round(cx + Math.cos(angle) * rSuppX);
             const y = Math.round(cy + Math.sin(angle) * rSuppY);
             nodeCoordinates[feat.id] = { x, y, feat, angle };
@@ -613,6 +646,30 @@
         // Click outside any node collapses the open node
         stage.addEventListener('click', () => {
             collapseAllNodes();
+        });
+    }
+
+    function initCapabilityInventoryTabs() {
+        const tabs = document.querySelectorAll('.nx-inv-tab');
+        const panels = document.querySelectorAll('.nx-inv-panel');
+        if (!tabs.length || !panels.length) return;
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.getAttribute('data-inv-tab');
+                AudioController.play('act');
+
+                tabs.forEach(t => {
+                    const active = t === tab;
+                    t.classList.toggle('nx-inv-tab--active', active);
+                    t.setAttribute('aria-selected', String(active));
+                });
+
+                panels.forEach(panel => {
+                    const match = panel.getAttribute('data-inv-panel') === target;
+                    panel.classList.toggle('nx-inv-panel--active', match);
+                });
+            });
         });
     }
 
@@ -740,19 +797,19 @@
     const PHOTO_VIEWS = {
         isometric: {
             src: 'assets/device/ChatGPT Image Aug 12, 2026, 08_05_02 AM.png',
-            label: 'Primary Isometric Perspective — Sandblasted Aerospace Aluminum & Acoustic Fabric'
+            label: 'Primary Isometric Perspective — Screenless Pocket Form & Emotion-Reactive WS2812B Edge Lighting'
         },
         chassis: {
             src: 'assets/device/ChatGPT Image Aug 9, 2026, 12_14_16 PM.png',
-            label: 'Monolithic Chassis Silhouette — Ultra-narrow Bezel & Integrated Heat Spreader'
+            label: 'Monolithic Silhouette — Ultra-Portable Chassis, Momentary Tactile Switches & USB-C Charging'
         },
         acoustic: {
             src: 'assets/device/ChatGPT Image Aug 9, 2026, 12_14_19 PM.png',
-            label: 'Precision Acoustic Cavity — Dual Neodymium Drivers with Dual Passive Radiators'
+            label: 'I²S Acoustic Chamber — INMP441 Digital MEMS Microphone, MAX98357A Amp & 3W 4Ω Speaker'
         },
         sensor: {
             src: 'assets/device/ChatGPT Image Aug 9, 2026, 12_14_22 PM.png',
-            label: 'Top Capacitive Sensor Array — Continuous Rotary Glass Ring & Micro-LED Status Beacons'
+            label: 'Co-Processor & Sensing Stack — Dual ESP32-S3 / WROOM-32E, L89HA GNSS, BMI270 IMU & DRV2605L Haptics'
         }
     };
 
