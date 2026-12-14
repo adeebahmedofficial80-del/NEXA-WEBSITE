@@ -58,128 +58,7 @@ ul { list-style: none; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(0,229,255,0.45); }
 
 /* ================================================================
-   PHASE 1 — CINEMATIC PREFACE
-   ================================================================ */
-
-.loading-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: #000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 20px;
-    transition: opacity 0.6s ease, visibility 0.6s ease;
-}
-.loading-overlay--hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-.loading-overlay__content { display: flex; flex-direction: column; align-items: center; gap: 24px; }
-.loading-logo { display: flex; align-items: center; justify-content: center; }
-.loading-logo__img { height: 48px; width: auto; object-fit: contain; }
-.loading-logo__fallback { font-size: 22px; font-weight: 700; letter-spacing: 6px; color: var(--nexa-cyan); }
-.loading-overlay__signal { display: flex; gap: 5px; align-items: flex-end; height: 20px; }
-.loading-signal__bar { width: 3px; background: var(--nexa-cyan); border-radius: 2px; animation: signalPulse 1.2s ease-in-out infinite; }
-.loading-signal__bar:nth-child(1) { height: 6px;  animation-delay: 0s; }
-.loading-signal__bar:nth-child(2) { height: 10px; animation-delay: 0.1s; }
-.loading-signal__bar:nth-child(3) { height: 16px; animation-delay: 0.2s; }
-.loading-signal__bar:nth-child(4) { height: 10px; animation-delay: 0.3s; }
-.loading-signal__bar:nth-child(5) { height: 6px;  animation-delay: 0.4s; }
-@keyframes signalPulse {
-    0%, 100% { opacity: 0.3; transform: scaleY(0.7); }
-    50%       { opacity: 1;   transform: scaleY(1); }
-}
-.loading-overlay__label { font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.4); }
-.loading-overlay__bar-track { width: 200px; height: 2px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
-.loading-overlay__bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nexa-cyan), var(--nexa-violet)); border-radius: 2px; transition: width 0.3s ease; }
-
-#sequenceCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
-.sequence-section { position: relative; z-index: 2; }
-.sequence-scroll-space { height: 15169px; }
-
-.nexa-brand { position: fixed; top: 24px; left: 28px; z-index: 50; display: flex; align-items: center; gap: 10px; pointer-events: none; }
-.nexa-brand__img { width: 32px; height: 32px; object-fit: contain; border-radius: 50%; filter: drop-shadow(0 0 10px rgba(0,229,255,0.5)); }
-.nexa-brand__logo { width: 32px; height: 32px; background: linear-gradient(135deg, var(--nexa-cyan), var(--nexa-violet)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color: #000; }
-.nexa-brand__text { font-size: 14px; font-weight: 700; letter-spacing: 2px; color: rgba(255,255,255,0.85); }
-
-.controls { position: fixed; bottom: 24px; right: 24px; z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
-.controls__row { display: flex; gap: 8px; }
-.controls__btn {
-    background: rgba(0,0,0,0.6);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: var(--radius-sm);
-    color: rgba(255,255,255,0.7);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    padding: 6px 12px;
-    cursor: pointer;
-    transition: border-color 0.2s, color 0.2s, background 0.2s;
-    backdrop-filter: blur(8px);
-}
-.controls__btn:hover, .controls__btn--active { border-color: var(--nexa-cyan); color: var(--nexa-cyan); background: rgba(0,229,255,0.08); }
-
-.progress-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.06); z-index: 50; }
-.progress-bar__fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--nexa-cyan), var(--nexa-violet)); transition: width 0.1s linear; }
-
-.debug-panel {
-    position: fixed;
-    top: 60px;
-    right: 16px;
-    z-index: 50;
-    background: rgba(0,0,0,0.75);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: var(--radius-sm);
-    padding: 12px 16px;
-    font-size: 11px;
-    display: none;
-    flex-direction: column;
-    gap: 4px;
-    backdrop-filter: blur(10px);
-    min-width: 200px;
-}
-.debug-panel--visible { display: flex; }
-.debug-panel__label { color: rgba(255,255,255,0.45); margin-right: 6px; }
-.debug-panel__value { color: var(--nexa-cyan); font-weight: 600; }
-
-.divein-container {
-    position: fixed;
-    bottom: 14%;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 50;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-}
-.divein-container.divein-container--visible { display: flex; }
-.divein-btn {
-    background: rgba(5,7,10,0.85);
-    border: 1px solid rgba(0,229,255,0.45);
-    border-radius: 999px;
-    color: var(--white);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    padding: 16px 48px;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    backdrop-filter: blur(16px);
-    box-shadow: 0 0 30px rgba(0,229,255,0.12), inset 0 0 20px rgba(0,229,255,0.04);
-    transition: border-color 0.25s, box-shadow 0.25s, transform 0.15s;
-}
-.divein-btn:hover {
-    border-color: rgba(0,229,255,0.75);
-    box-shadow: 0 0 45px rgba(0,229,255,0.3), inset 0 0 20px rgba(0,229,255,0.08);
-    transform: translateY(-2px);
-}
-.divein-btn:active { transform: translateY(1px); }
-
-/* ================================================================
-   PHASE 2 — OFFICIAL NEXA AI WEBSITE
+   OFFICIAL NEXA AI WEBSITE (Primary Entry)
    ================================================================ */
 
 .official-site {
@@ -188,26 +67,11 @@ ul { list-style: none; }
     min-height: 100vh;
     background: var(--nexa-black);
     color: var(--white);
-    display: none;
+    display: block;
     z-index: 100;
     overflow-x: hidden;
 }
 .official-site--active { display: block; }
-
-/* ── Dive Transition Overlay ─────────────────────────────────────── */
-.dive-transition {
-    position: fixed;
-    inset: 0;
-    z-index: 9998;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-}
-.dive-transition--active { display: flex; pointer-events: all; }
-.dive-transition__veil { position: absolute; inset: 0; background: rgba(5,7,10,0); }
-.dive-transition__logo { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; opacity: 0; }
-.dive-transition__logo-img { width: 90px; height: 90px; object-fit: contain; border-radius: 50%; filter: drop-shadow(0 0 35px rgba(0,229,255,0.95)) drop-shadow(0 0 60px rgba(139,92,246,0.5)); }
 
 /* ── Navigation ──────────────────────────────────────────────────── */
 .nx-nav {

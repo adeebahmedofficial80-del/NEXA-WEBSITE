@@ -14,107 +14,9 @@
 <body>
 
     <!-- ======================================================
-         LOADING OVERLAY
+         OFFICIAL NEXA AI WEBSITE (Primary Entry)
          ====================================================== -->
-    <div class="loading-overlay" id="loadingOverlay" aria-label="Loading">
-        <div class="loading-overlay__content">
-            <div class="loading-logo">
-                <img src="assets/logo/nexa-logo-new.png" alt="Nexa AI" class="loading-logo__img">
-            </div>
-            <div class="loading-overlay__signal">
-                <div class="loading-signal__bar"></div>
-                <div class="loading-signal__bar"></div>
-                <div class="loading-signal__bar"></div>
-                <div class="loading-signal__bar"></div>
-                <div class="loading-signal__bar"></div>
-            </div>
-            <div class="loading-overlay__bar">
-                <div class="loading-overlay__bar-fill" id="loadingBarFill"></div>
-            </div>
-            <div class="loading-overlay__pct" id="loadingPct">0%</div>
-            <p class="loading-overlay__label">INITIALIZING EXPERIENCE</p>
-        </div>
-    </div>
-
-    <!-- ======================================================
-         CANVAS — fixed fullscreen (Phase 1 preface)
-         ====================================================== -->
-    <canvas id="sequenceCanvas"></canvas>
-
-    <!-- ======================================================
-         SCROLL SPACER — provides scrollable height for Phase 1
-         ====================================================== -->
-    <section class="sequence-section">
-        <div class="sequence-scroll-space"></div>
-    </section>
-
-    <!-- ======================================================
-         PHASE 1 BRANDING — top-left
-         ====================================================== -->
-    <div class="nexa-brand" id="prefaceBrand">
-        <img src="assets/logo/nexa-logo-new.png" alt="Nexa AI Logo" class="nexa-brand__img">
-        <div class="nexa-brand__text">Nexa AI</div>
-    </div>
-
-    <!-- ======================================================
-         CONTROLS — bottom-right
-         ====================================================== -->
-    <div class="controls" id="prefaceControls">
-        <div class="controls__row">
-            <button class="controls__btn controls__speed" data-speed="0.5">0.5×</button>
-            <button class="controls__btn controls__speed" data-speed="1">1×</button>
-            <button class="controls__btn controls__speed" data-speed="1.5">1.5×</button>
-            <button class="controls__btn controls__speed" data-speed="2">2×</button>
-        </div>
-        <div class="controls__row">
-            <button class="controls__btn" id="btnAutoScroll">Auto Scroll</button>
-            <button class="controls__btn" id="btnRestart">Restart</button>
-            <button class="controls__btn" id="btnDebug">Debug</button>
-        </div>
-    </div>
-
-    <!-- ======================================================
-         PROGRESS BAR — bottom strip
-         ====================================================== -->
-    <div class="progress-bar" id="prefaceProgress">
-        <div class="progress-bar__fill"></div>
-    </div>
-
-    <!-- ======================================================
-         DEBUG PANEL — top-right (hidden by default)
-         ====================================================== -->
-    <div class="debug-panel" id="prefaceDebug">
-        <div><span class="debug-panel__label">Global Frame:</span><span class="debug-panel__value" id="dbgGlobal">1</span></div>
-        <div><span class="debug-panel__label">Folder:</span><span class="debug-panel__value" id="dbgFolder">1</span></div>
-        <div><span class="debug-panel__label">Local Frame:</span><span class="debug-panel__value" id="dbgLocal">1</span></div>
-        <div><span class="debug-panel__label">Scroll:</span><span class="debug-panel__value" id="dbgProgress">0%</span></div>
-        <div><span class="debug-panel__label">Direction:</span><span class="debug-panel__value" id="dbgDirection">↓ Forward</span></div>
-        <div><span class="debug-panel__label">Loaded:</span><span class="debug-panel__value" id="dbgLoaded">No</span></div>
-        <div><span class="debug-panel__label">Canvas:</span><span class="debug-panel__value" id="dbgCanvas">0×0</span></div>
-        <div><span class="debug-panel__label">Cache Size:</span><span class="debug-panel__value" id="dbgCache">0</span></div>
-    </div>
-
-    <!-- ======================================================
-         PHASE 1 → PHASE 2 BRIDGE: DIVE IN CTA
-         ====================================================== -->
-    <div class="divein-container" id="diveInContainer">
-        <button class="divein-btn" id="btnDiveIn" type="button" aria-label="Dive In to Nexa AI">
-            <span class="divein-btn__text">DIVE IN</span>
-        </button>
-    </div>
-
-    <!-- ======================================================
-         PHASE 2 — OFFICIAL NEXA AI WEBSITE
-         ====================================================== -->
-    <div class="official-site" id="officialSite">
-
-        <!-- DIVE IN TRANSITION OVERLAY -->
-        <div class="dive-transition" id="diveTransition">
-            <div class="dive-transition__veil" id="diveVeil"></div>
-            <div class="dive-transition__logo" id="diveLogoZoom">
-                <img src="assets/logo/nexa-logo-new.png" alt="Nexa AI Logo" class="dive-transition__logo-img">
-            </div>
-        </div>
+    <div class="official-site official-site--active" id="officialSite">
 
         <!-- NAVIGATION -->
         <nav class="nx-nav" id="nexaNav" role="navigation" aria-label="Nexa AI main navigation">
@@ -1108,9 +1010,6 @@
                     <button class="nx-btn nx-btn--primary nx-btn--large" type="button" id="ctaRequestBtn">
                         REQUEST EARLY ACCESS
                     </button>
-                    <button class="nx-btn nx-btn--ghost nx-btn--large" type="button" id="ctaReplayBtn">
-                        REPLAY CINEMATIC PREFACE
-                    </button>
                 </div>
                 <div class="nx-cta__ambient"></div>
             </div>
@@ -1240,11 +1139,9 @@
     <!-- GSAP -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <!-- Phase 1: Cinematic sequence -->
-    <script src="script.js"></script>
-    <!-- React Bits FX engine (Aurora, Threads, DotGrid, Particles, Text, Cards, Micro) -->
+    <!-- React Bits FX engine (DotGrid, Particles, Text, Cards, Spine, Micro) -->
     <script src="reactbits-fx.js"></script>
-    <!-- Phase 2: Official site logic -->
+    <!-- Official site logic -->
     <script src="nexa-site.js"></script>
 </body>
 </html>
