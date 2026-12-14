@@ -1190,266 +1190,293 @@
     }
 
     /* ------------------------------------------------------------
-       9. REACT BITS FRAMED HORIZONTAL STEPPER (Section 05: Intent -> Action)
+       9. SCROLL-REACTIVE KINETIC SPINE MOTION (Section 05: Intent -> Action)
        ------------------------------------------------------------ */
-    function initIntentStepper() {
+    function initIntentSpineMotion() {
         const section = document.getElementById('intentActionSection');
         const pipeline = document.getElementById('intentPipeline');
-        if (!section || !pipeline || document.getElementById('rbIntentStepper')) return;
+        const track = pipeline?.querySelector('.nx-intent__track');
+        if (!section || !pipeline || !track || track.querySelector('.rb-spine-canvas')) return;
 
         const stepEls = Array.from(pipeline.querySelectorAll('.nx-intent-step'));
-        if (!stepEls.length) return;
+        const markerEls = stepEls.map(s => s.querySelector('.nx-intent-step__marker') || s);
+        if (stepEls.length < 2) return;
 
-        const stages = stepEls.map((el, i) => ({
-            num: el.querySelector('.nx-intent-step__num')?.textContent?.trim() || String(i + 1).padStart(2, '0'),
-            tag: el.querySelector('.nx-intent-step__tag')?.textContent?.trim() || `STAGE ${i + 1}`,
-            title: el.querySelector('.nx-intent-step__title')?.textContent?.trim() || '',
-            desc: el.querySelector('.nx-intent-step__desc')?.textContent?.trim() || '',
-            pills: Array.from(el.querySelectorAll('.nx-intent-pill')).map(p => p.textContent.trim())
-        }));
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        track.classList.add('nx-intent__track--canvas');
 
-        const stepper = document.createElement('div');
-        stepper.className = 'rb-stepper rb-stepper--framed';
-        stepper.id = 'rbIntentStepper';
+        const canvas = document.createElement('canvas');
+        canvas.className = 'rb-spine-canvas';
+        track.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
 
-        // 1. Segmented horizontal track + spring glider
-        const track = document.createElement('div');
-        track.className = 'rb-stepper__track';
-        track.setAttribute('role', 'tablist');
-        track.setAttribute('aria-label', 'Nexa Cognitive Pipeline Stages');
+        let visible = true;
+        let raf = 0;
+        let activeIdx = -1;
+        let smoothY = null;
+        const ripples = [];
 
-        const glider = document.createElement('div');
-        glider.className = 'rb-stepper__glider';
-        glider.setAttribute('aria-hidden', 'true');
-        track.appendChild(glider);
-
-        const segBtns = stages.map((stage, idx) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'rb-stepper__segment';
-            btn.setAttribute('role', 'tab');
-            btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
-
-            const badge = document.createElement('span');
-            badge.className = 'rb-stepper__badge';
-            badge.textContent = stage.num;
-
-            const meta = document.createElement('span');
-            meta.className = 'rb-stepper__meta';
-
-            const tag = document.createElement('span');
-            tag.className = 'rb-stepper__step-tag';
-            tag.textContent = stage.tag;
-
-            const title = document.createElement('span');
-            title.className = 'rb-stepper__step-title';
-            title.textContent = stage.title;
-
-            meta.appendChild(tag);
-            meta.appendChild(title);
-            btn.appendChild(badge);
-            btn.appendChild(meta);
-            track.appendChild(btn);
-            return btn;
-        });
-        stepper.appendChild(track);
-
-        // 2. Luminous linear progress track
-        const progress = document.createElement('div');
-        progress.className = 'rb-stepper__progress';
-        const progressFill = document.createElement('div');
-        progressFill.className = 'rb-stepper__progress-fill';
-        progress.appendChild(progressFill);
-        stepper.appendChild(progress);
-
-        // 3. Active Stage Spotlight Showcase + BorderGlow
-        const showcase = document.createElement('div');
-        showcase.className = 'rb-stepper__showcase rb-border-glow';
-        const rim = document.createElement('span');
-        rim.className = 'rb-border-glow__rim';
-        showcase.appendChild(rim);
-
-        showcase.addEventListener('pointermove', e => {
-            const rect = showcase.getBoundingClientRect();
-            const cx = rect.left + rect.width * 0.5;
-            const cy = rect.top + rect.height * 0.5;
-            const deg = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI) + 90;
-            showcase.style.setProperty('--cursor-angle', `${deg.toFixed(1)}deg`);
-            showcase.style.setProperty('--edge-proximity', '1');
-        }, { passive: true });
-        showcase.addEventListener('pointerleave', () => {
-            showcase.style.setProperty('--edge-proximity', '0');
-        }, { passive: true });
-
-        const body = document.createElement('div');
-        body.className = 'rb-stepper__showcase-body';
-
-        const eyebrow = document.createElement('div');
-        eyebrow.className = 'rb-stepper__showcase-eyebrow';
-        const indexBadge = document.createElement('span');
-        indexBadge.className = 'rb-stepper__showcase-index';
-        const tagLabel = document.createElement('span');
-        eyebrow.appendChild(indexBadge);
-        eyebrow.appendChild(tagLabel);
-
-        const titleEl = document.createElement('h3');
-        titleEl.className = 'rb-stepper__showcase-title';
-        const descEl = document.createElement('p');
-        descEl.className = 'rb-stepper__showcase-desc';
-        const pillsEl = document.createElement('div');
-        pillsEl.className = 'rb-stepper__showcase-pills';
-
-        body.appendChild(eyebrow);
-        body.appendChild(titleEl);
-        body.appendChild(descEl);
-        body.appendChild(pillsEl);
-        showcase.appendChild(body);
-
-        const controls = document.createElement('div');
-        controls.className = 'rb-stepper__controls';
-
-        const prevBtn = document.createElement('button');
-        prevBtn.type = 'button';
-        prevBtn.className = 'rb-stepper__btn';
-        prevBtn.textContent = '\u2190 Prev';
-
-        const autoBtn = document.createElement('button');
-        autoBtn.type = 'button';
-        autoBtn.className = 'rb-stepper__btn';
-        autoBtn.textContent = 'Auto';
-        autoBtn.setAttribute('aria-pressed', 'false');
-
-        const nextBtn = document.createElement('button');
-        nextBtn.type = 'button';
-        nextBtn.className = 'rb-stepper__btn rb-stepper__btn--primary';
-        nextBtn.textContent = 'Next \u2192';
-
-        controls.appendChild(prevBtn);
-        controls.appendChild(autoBtn);
-        controls.appendChild(nextBtn);
-        showcase.appendChild(controls);
-        stepper.appendChild(showcase);
-
-        pipeline.parentNode.insertBefore(stepper, pipeline);
-
-        let currentIdx = Math.max(0, stepEls.findIndex(el => el.classList.contains('nx-intent-step--active')));
-        let autoTimer = null;
-
-        const positionGlider = (idx) => {
-            const target = segBtns[idx];
-            if (!target) return;
-            const w = target.offsetWidth;
-            const x = target.offsetLeft;
-            if (w > 0) {
-                glider.style.width = `${w}px`;
-                glider.style.transform = `translate3d(${x}px, 0, 0)`;
+        const spawnRipple = (y, now) => {
+            if (!reduce && typeof y === 'number') {
+                ripples.push({ y, start: now });
             }
         };
 
-        const renderUI = (idx, animateText = true) => {
-            currentIdx = idx;
-            const stage = stages[idx];
-            if (!stage) return;
-
-            segBtns.forEach((btn, i) => {
-                const isActive = i === idx;
-                const isComplete = i < idx;
-                btn.classList.toggle('rb-stepper__segment--active', isActive);
-                btn.classList.toggle('rb-stepper__segment--complete', isComplete);
-                btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-                const badge = btn.querySelector('.rb-stepper__badge');
-                if (badge) badge.textContent = isComplete ? '\u2713' : stages[i].num;
+        const applyActiveStep = (idx, now) => {
+            if (idx === activeIdx) return;
+            activeIdx = idx;
+            stepEls.forEach((el, i) => {
+                el.classList.toggle('nx-intent-step--active', i === idx);
+                el.classList.toggle('nx-intent-step--passed', i < idx);
             });
+            if (now) {
+                const trackRect = track.getBoundingClientRect();
+                const mRect = markerEls[idx].getBoundingClientRect();
+                spawnRipple((mRect.top + mRect.height * 0.5) - trackRect.top, now);
+            }
+        };
 
-            progressFill.style.width = `${((idx + 1) / stages.length) * 100}%`;
-            prevBtn.disabled = idx === 0;
-            nextBtn.textContent = idx === stages.length - 1 ? 'Restart \u21BA' : 'Next \u2192';
+        const measure = () => {
+            const trackRect = track.getBoundingClientRect();
+            const localY = [];
+            const viewY = [];
+            for (let i = 0; i < markerEls.length; i++) {
+                const r = markerEls[i].getBoundingClientRect();
+                const cy = r.top + r.height * 0.5;
+                viewY.push(cy);
+                localY.push(cy - trackRect.top);
+            }
 
-            const applyContent = () => {
-                indexBadge.textContent = `STAGE ${stage.num} / 0${stages.length}`;
-                tagLabel.textContent = stage.tag;
-                titleEl.textContent = stage.title;
-                descEl.textContent = stage.desc;
-                pillsEl.textContent = '';
-                stage.pills.forEach(text => {
-                    const chip = document.createElement('span');
-                    chip.className = 'nx-intent-pill';
-                    chip.textContent = text;
-                    pillsEl.appendChild(chip);
-                });
-            };
+            const focalY = window.innerHeight * 0.56;
+            const last = localY.length - 1;
+            let targetY = localY[0];
+            let continuous = 0;
 
-            if (animateText) {
-                body.classList.add('rb-stepper__showcase-body--enter');
-                requestAnimationFrame(() => {
-                    applyContent();
-                    requestAnimationFrame(() => body.classList.remove('rb-stepper__showcase-body--enter'));
-                });
+            if (focalY <= viewY[0]) {
+                targetY = localY[0];
+                continuous = 0;
+            } else if (focalY >= viewY[last]) {
+                targetY = localY[last];
+                continuous = last;
             } else {
-                applyContent();
+                for (let i = 0; i < last; i++) {
+                    if (focalY >= viewY[i] && focalY <= viewY[i + 1]) {
+                        const span = Math.max(1, viewY[i + 1] - viewY[i]);
+                        const segT = clamp((focalY - viewY[i]) / span, 0, 1);
+                        targetY = localY[i] + (localY[i + 1] - localY[i]) * segT;
+                        continuous = i + segT;
+                        break;
+                    }
+                }
             }
 
-            requestAnimationFrame(() => positionGlider(idx));
+            const nextIdx = clamp(Math.floor(continuous + 0.42), 0, last);
+            return { w: trackRect.width, h: trackRect.height, localY, targetY, nextIdx };
         };
 
-        const stopAuto = () => {
-            if (autoTimer) {
-                clearInterval(autoTimer);
-                autoTimer = null;
-            }
-            autoBtn.classList.remove('rb-stepper__btn--active');
-            autoBtn.setAttribute('aria-pressed', 'false');
-        };
+        const draw = (now) => {
+            raf = 0;
+            if (!visible || document.hidden) return;
 
-        const selectStage = (idx, silent = false) => {
-            const next = ((idx % stages.length) + stages.length) % stages.length;
-            renderUI(next, true);
-            window.dispatchEvent(new CustomEvent('nexa:intent-select', { detail: { idx: next, silent } }));
-        };
-
-        segBtns.forEach((btn, idx) => {
-            btn.addEventListener('click', () => {
-                stopAuto();
-                selectStage(idx, false);
-            });
-        });
-
-        prevBtn.addEventListener('click', () => {
-            stopAuto();
-            if (currentIdx > 0) selectStage(currentIdx - 1, false);
-        });
-
-        nextBtn.addEventListener('click', () => {
-            stopAuto();
-            selectStage(currentIdx === stages.length - 1 ? 0 : currentIdx + 1, false);
-        });
-
-        autoBtn.addEventListener('click', () => {
-            if (autoTimer) {
-                stopAuto();
+            const m = measure();
+            if (m.w <= 4 || m.h <= 20) {
+                if (!reduce) raf = requestAnimationFrame(draw);
                 return;
             }
-            autoBtn.classList.add('rb-stepper__btn--active');
-            autoBtn.setAttribute('aria-pressed', 'true');
-            autoTimer = setInterval(() => {
-                selectStage((currentIdx + 1) % stages.length, true);
-            }, 4200);
-        });
 
-        window.addEventListener('nexa:intent-step', (e) => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const pw = Math.round(m.w * dpr);
+            const ph = Math.round(m.h * dpr);
+            if (canvas.width !== pw || canvas.height !== ph) {
+                canvas.width = pw;
+                canvas.height = ph;
+            }
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, m.w, m.h);
+
+            if (smoothY === null || reduce) {
+                smoothY = m.targetY;
+            } else {
+                smoothY += (m.targetY - smoothY) * 0.16;
+                if (Math.abs(m.targetY - smoothY) < 0.25) smoothY = m.targetY;
+            }
+
+            applyActiveStep(m.nextIdx, now);
+
+            const cx = m.w * 0.5;
+            const yStart = m.localY[0];
+            const yEnd = m.localY[m.localY.length - 1];
+            const beamY = clamp(smoothY, yStart, yEnd);
+            const t = now * 0.001;
+
+            // 1. Base architectural rail & micro telemetry ticks
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, yStart);
+            ctx.lineTo(cx, yEnd);
+            ctx.stroke();
+
+            for (let y = yStart + 16; y < yEnd - 12; y += 16) {
+                let nearNode = false;
+                for (let k = 0; k < m.localY.length; k++) {
+                    if (Math.abs(y - m.localY[k]) < 32) {
+                        nearNode = true;
+                        break;
+                    }
+                }
+                if (nearNode) continue;
+
+                const lit = y <= beamY;
+                const halfLen = lit ? 5.5 : 3.5;
+                ctx.strokeStyle = lit ? 'rgba(0, 229, 255, 0.35)' : 'rgba(255, 255, 255, 0.09)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(cx - halfLen, y);
+                ctx.lineTo(cx + halfLen, y);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 2. Active luminous spine core + dual weaving harmonic strands (from 01 down to beamY)
+            if (beamY > yStart + 1) {
+                const spineGrad = ctx.createLinearGradient(0, yStart, 0, yEnd);
+                spineGrad.addColorStop(0, '#00E5FF');
+                spineGrad.addColorStop(0.55, '#3B82F6');
+                spineGrad.addColorStop(1, '#8B5CF6');
+
+                // Dual harmonic filaments weaving smoothly between node badges
+                if (!reduce) {
+                    const stepPx = 4;
+                    const waveEnv = (y) => {
+                        let minD = 999;
+                        for (let k = 0; k < m.localY.length; k++) {
+                            const d = Math.abs(y - m.localY[k]);
+                            if (d < minD) minD = d;
+                        }
+                        const nodeEnv = clamp((minD - 24) / 26, 0, 1);
+                        const headEnv = clamp((beamY - y) / 22, 0, 1);
+                        return nodeEnv * headEnv;
+                    };
+
+                    const drawStrand = (phase, strokeStyle) => {
+                        ctx.save();
+                        ctx.strokeStyle = strokeStyle;
+                        ctx.lineWidth = 1.25;
+                        ctx.beginPath();
+                        for (let y = yStart; y <= beamY; y += stepPx) {
+                            const env = waveEnv(y);
+                            const x = cx + Math.sin(y * 0.055 - t * 2.5 + phase) * 9.5 * env;
+                            if (y === yStart) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
+                        }
+                        ctx.lineTo(cx, beamY);
+                        ctx.stroke();
+                        ctx.restore();
+                    };
+
+                    drawStrand(0, 'rgba(0, 229, 255, 0.5)');
+                    drawStrand(Math.PI, 'rgba(139, 92, 246, 0.45)');
+                }
+
+                // Glowing straight center energy core
+                ctx.save();
+                ctx.strokeStyle = spineGrad;
+                ctx.lineWidth = 2.6;
+                ctx.lineCap = 'round';
+                ctx.shadowColor = 'rgba(0, 229, 255, 0.65)';
+                ctx.shadowBlur = 12;
+                ctx.beginPath();
+                ctx.moveTo(cx, yStart);
+                ctx.lineTo(cx, beamY);
+                ctx.stroke();
+                ctx.restore();
+
+                // Flowing energy beads traveling downward through lit procedures
+                if (!reduce) {
+                    const litSpan = beamY - yStart;
+                    const period = 110;
+                    const offset = (t * 88) % period;
+                    for (let p = yStart + offset; p < beamY - 6; p += period) {
+                        const fade = clamp((beamY - p) / 24, 0, 1);
+                        ctx.save();
+                        ctx.fillStyle = `rgba(224, 251, 255, ${(0.85 * fade).toFixed(3)})`;
+                        ctx.shadowColor = 'rgba(0, 229, 255, 0.9)';
+                        ctx.shadowBlur = 8;
+                        ctx.beginPath();
+                        ctx.arc(cx, p, 2.2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                    void litSpan;
+                }
+            }
+
+            // 3. Travelling photon orb at the active scroll wavefront
+            ctx.save();
+            const orbGlow = ctx.createRadialGradient(cx, beamY, 0, cx, beamY, 18);
+            orbGlow.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            orbGlow.addColorStop(0.28, 'rgba(0, 229, 255, 0.72)');
+            orbGlow.addColorStop(0.65, 'rgba(139, 92, 246, 0.28)');
+            orbGlow.addColorStop(1, 'rgba(0, 229, 255, 0)');
+            ctx.fillStyle = orbGlow;
+            ctx.beginPath();
+            ctx.arc(cx, beamY, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 4. Expanding concentric shockwave ripples when crossing step nodes
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const rp = ripples[i];
+                const age = (now - rp.start) / 680;
+                if (age >= 1) {
+                    ripples.splice(i, 1);
+                    continue;
+                }
+                const ease = 1 - Math.pow(1 - age, 3);
+                const radius = 26 + ease * 16;
+                const alpha = (1 - ease) * 0.75;
+                ctx.save();
+                ctx.strokeStyle = `rgba(0, 229, 255, ${alpha.toFixed(3)})`;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.arc(cx, rp.y, radius, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            if (!reduce) {
+                raf = requestAnimationFrame(draw);
+            }
+        };
+
+        const scheduleDraw = () => {
+            if (!raf && visible) raf = requestAnimationFrame(draw);
+        };
+
+        if (typeof IntersectionObserver !== 'undefined') {
+            new IntersectionObserver(entries => {
+                visible = entries.some(en => en.isIntersecting);
+                if (visible) scheduleDraw();
+            }, { rootMargin: '120px 0px' }).observe(section);
+        }
+
+        window.addEventListener('scroll', scheduleDraw, { passive: true });
+        window.addEventListener('resize', scheduleDraw, { passive: true });
+        window.addEventListener('nexa:intent-pulse', (e) => {
             const idx = e?.detail?.idx;
-            if (typeof idx === 'number' && idx !== currentIdx) {
-                stopAuto();
-                renderUI(idx, true);
+            if (typeof idx === 'number' && markerEls[idx]) {
+                const trackRect = track.getBoundingClientRect();
+                const mRect = markerEls[idx].getBoundingClientRect();
+                spawnRipple((mRect.top + mRect.height * 0.5) - trackRect.top, performance.now());
+                scheduleDraw();
             }
         });
 
-        if (typeof ResizeObserver !== 'undefined') {
-            new ResizeObserver(() => positionGlider(currentIdx)).observe(track);
-        }
-        window.addEventListener('resize', () => positionGlider(currentIdx));
-
-        renderUI(currentIdx, false);
+        scheduleDraw();
     }
 
     /* ------------------------------------------------------------
@@ -1476,8 +1503,8 @@
             mountParticles(partWrap);
         }
 
-        // 2. Framed Horizontal Stepper, Text, Card, Micro & Spark engines
-        initIntentStepper();
+        // 2. Scroll-Reactive Spine, Text, Card, Micro & Spark engines
+        initIntentSpineMotion();
         initTextAnimations();
         initCardsAndBorders();
         initMicroInteractions();

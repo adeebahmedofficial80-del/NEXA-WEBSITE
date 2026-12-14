@@ -750,56 +750,46 @@
     }
 
     // ============================================================
-    // INTENT → ACTION PIPELINE (Interactive Grid + Stepper Sync)
+    // INTENT → ACTION PIPELINE (Scroll-Reactive Spine + Click Sync)
     // ============================================================
     function initIntentActionSection() {
         const pipeline = document.getElementById('intentPipeline');
-        const lineFill = document.getElementById('intentLineFill');
         if (!pipeline) return;
 
         const steps = pipeline.querySelectorAll('.nx-intent-step');
         if (!steps.length) return;
 
-        let activeIdx = 0;
-
-        const activateStep = (idx, fromStepper = false) => {
-            const safeIdx = Math.max(0, Math.min(steps.length - 1, idx));
-            activeIdx = safeIdx;
-            steps.forEach((s, i) => s.classList.toggle('nx-intent-step--active', i === safeIdx));
+        const activateStepFallback = (idx) => {
+            steps.forEach((s, i) => {
+                s.classList.toggle('nx-intent-step--active', i === idx);
+                s.classList.toggle('nx-intent-step--passed', i < idx);
+            });
+            const lineFill = document.getElementById('intentLineFill');
             if (lineFill) {
-                const pct = Math.min(100, Math.max(10, ((safeIdx + 1) / steps.length) * 100));
+                const pct = Math.min(100, Math.max(8, ((idx + 1) / steps.length) * 100));
                 lineFill.style.height = `${pct}%`;
-            }
-            if (!fromStepper) {
-                window.dispatchEvent(new CustomEvent('nexa:intent-step', { detail: { idx: safeIdx } }));
             }
         };
 
-        // Start cleanly with Stage 01 highlighted
-        activateStep(0);
+        activateStepFallback(0);
 
-        // Sync from React Bits Horizontal Stepper controls
-        window.addEventListener('nexa:intent-select', (e) => {
-            const idx = e?.detail?.idx;
-            if (typeof idx === 'number') {
-                if (!e.detail.silent && typeof AudioController !== 'undefined') {
-                    AudioController.play('act');
-                }
-                activateStep(idx, true);
-            }
-        });
-
-        // Direct Click & Keyboard Interactivity on Grid Cards
+        // Clicking or pressing Enter/Space smoothly scrolls the stage into the spine focal line
         steps.forEach((step, idx) => {
-            step.addEventListener('click', () => {
+            const triggerStep = () => {
                 AudioController.play('act');
-                activateStep(idx);
-            });
+                const marker = step.querySelector('.nx-intent-step__marker') || step;
+                const rect = marker.getBoundingClientRect();
+                const focalY = window.innerHeight * 0.56;
+                const targetTop = Math.max(0, window.scrollY + (rect.top + rect.height * 0.5) - focalY);
+                window.scrollTo({ top: targetTop, behavior: 'smooth' });
+                window.dispatchEvent(new CustomEvent('nexa:intent-pulse', { detail: { idx } }));
+            };
+
+            step.addEventListener('click', triggerStep);
             step.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    AudioController.play('act');
-                    activateStep(idx);
+                    triggerStep();
                 }
             });
         });
