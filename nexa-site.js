@@ -750,36 +750,46 @@
     }
 
     // ============================================================
-    // INTENT → ACTION PIPELINE (Scroll + Interactive Steps)
+    // INTENT → ACTION PIPELINE (Interactive Grid + Stepper Sync)
     // ============================================================
     function initIntentActionSection() {
         const pipeline = document.getElementById('intentPipeline');
         const lineFill = document.getElementById('intentLineFill');
-        if (!pipeline || !lineFill) return;
+        if (!pipeline) return;
 
         const steps = pipeline.querySelectorAll('.nx-intent-step');
+        if (!steps.length) return;
 
-        const activateStep = (idx) => {
-            steps.forEach((s, i) => s.classList.toggle('nx-intent-step--active', i === idx));
-            const pct = Math.min(100, Math.max(10, ((idx + 1) / steps.length) * 100));
-            lineFill.style.height = `${pct}%`;
+        let activeIdx = 0;
+
+        const activateStep = (idx, fromStepper = false) => {
+            const safeIdx = Math.max(0, Math.min(steps.length - 1, idx));
+            activeIdx = safeIdx;
+            steps.forEach((s, i) => s.classList.toggle('nx-intent-step--active', i === safeIdx));
+            if (lineFill) {
+                const pct = Math.min(100, Math.max(10, ((safeIdx + 1) / steps.length) * 100));
+                lineFill.style.height = `${pct}%`;
+            }
+            if (!fromStepper) {
+                window.dispatchEvent(new CustomEvent('nexa:intent-step', { detail: { idx: safeIdx } }));
+            }
         };
 
-        // ScrollTrigger activation
-        if (typeof ScrollTrigger !== 'undefined') {
-            steps.forEach((step, idx) => {
-                const st = ScrollTrigger.create({
-                    trigger: step,
-                    start: 'top 75%',
-                    end: 'bottom 40%',
-                    onEnter:     () => activateStep(idx),
-                    onEnterBack: () => activateStep(idx)
-                });
-                phase2ScrollTriggers.push(st);
-            });
-        }
+        // Start cleanly with Stage 01 highlighted
+        activateStep(0);
 
-        // Direct Click & Keyboard Interactivity
+        // Sync from React Bits Horizontal Stepper controls
+        window.addEventListener('nexa:intent-select', (e) => {
+            const idx = e?.detail?.idx;
+            if (typeof idx === 'number') {
+                if (!e.detail.silent && typeof AudioController !== 'undefined') {
+                    AudioController.play('act');
+                }
+                activateStep(idx, true);
+            }
+        });
+
+        // Direct Click & Keyboard Interactivity on Grid Cards
         steps.forEach((step, idx) => {
             step.addEventListener('click', () => {
                 AudioController.play('act');

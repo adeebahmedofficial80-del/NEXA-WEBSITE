@@ -49,60 +49,11 @@
     height: 100%;
     display: block;
 }
-.rb-aurora-layer {
-    opacity: 0.72;
-    mix-blend-mode: screen;
-}
-.rb-threads-layer {
-    opacity: 0.65;
-}
 .rb-dotgrid-layer {
     opacity: 0.55;
 }
 .rb-particles-layer {
     opacity: 0.85;
-}
-
-/* Volumetric LightRays over Section 02 Hardware Studio */
-.rb-light-rays {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-    overflow: hidden;
-    mix-blend-mode: screen;
-}
-.rb-light-rays::before,
-.rb-light-rays::after {
-    content: '';
-    position: absolute;
-    top: -18%;
-    left: 50%;
-    width: min(1100px, 120vw);
-    height: 75%;
-    transform: translateX(-50%);
-    background: conic-gradient(
-        from 168deg at 50% 0%,
-        transparent 0deg,
-        rgba(0, 229, 255, 0.11) 10deg,
-        transparent 22deg,
-        rgba(139, 92, 246, 0.08) 32deg,
-        transparent 44deg,
-        rgba(0, 229, 255, 0.09) 52deg,
-        transparent 64deg
-    );
-    filter: blur(22px);
-    animation: rbRaySweep 11s ease-in-out infinite alternate;
-    transform-origin: 50% 0%;
-}
-.rb-light-rays::after {
-    opacity: 0.55;
-    animation-duration: 15s;
-    animation-direction: alternate-reverse;
-}
-@keyframes rbRaySweep {
-    0%   { transform: translateX(-50%) rotate(-3deg) scaleY(0.96); opacity: 0.75; }
-    100% { transform: translateX(-50%) rotate(3deg) scaleY(1.04); opacity: 1; }
 }
 
 /* ── 2. CLICKSPARK GLOBAL CANVAS LAYER ───────────────────────────── */
@@ -426,6 +377,263 @@
     transition: width 0.08s linear;
 }
 
+/* ── 10. REACT BITS FRAMED HORIZONTAL STEPPER (Section 05: Intent -> Action) */
+.rb-stepper {
+    position: relative;
+    z-index: 3;
+    max-width: 1120px;
+    margin: 0 auto 28px;
+}
+.rb-stepper--framed {
+    background: rgba(11, 15, 23, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 20px;
+    padding: 18px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+}
+.rb-stepper__track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    padding: 5px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.rb-stepper__glider {
+    position: absolute;
+    top: 5px;
+    left: 0;
+    bottom: 5px;
+    width: 16%;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(139, 92, 246, 0.18));
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    box-shadow: 0 0 24px rgba(0, 229, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform 0.48s cubic-bezier(0.34, 1.35, 0.64, 1);
+    pointer-events: none;
+    z-index: 0;
+}
+.rb-stepper__segment {
+    position: relative;
+    z-index: 1;
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 10px 10px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    color: rgba(255, 255, 255, 0.58);
+    transition: color 0.25s ease;
+    font-family: inherit;
+    min-width: 0;
+}
+.rb-stepper__segment:hover {
+    color: rgba(255, 255, 255, 0.92);
+}
+.rb-stepper__segment--complete {
+    color: rgba(255, 255, 255, 0.84);
+}
+.rb-stepper__segment--active {
+    color: #FFFFFF;
+}
+.rb-stepper__badge {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.7);
+    transition: all 0.28s ease;
+}
+.rb-stepper__segment--complete .rb-stepper__badge {
+    background: rgba(0, 229, 255, 0.14);
+    border-color: rgba(0, 229, 255, 0.42);
+    color: var(--nexa-cyan);
+}
+.rb-stepper__segment--active .rb-stepper__badge {
+    background: var(--nexa-cyan);
+    border-color: var(--nexa-cyan);
+    color: #05070A;
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.55);
+}
+.rb-stepper__meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+}
+.rb-stepper__step-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: rgba(0, 229, 255, 0.72);
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.rb-stepper__step-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.rb-stepper__progress {
+    height: 2px;
+    margin: 14px 2px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+}
+.rb-stepper__progress-fill {
+    height: 100%;
+    width: 16.666%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--nexa-cyan), var(--nexa-blue), var(--nexa-violet));
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rb-stepper__showcase {
+    position: relative;
+    background: rgba(7, 10, 16, 0.85);
+    border: 1px solid rgba(0, 229, 255, 0.18);
+    border-radius: 14px;
+    padding: 22px 26px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 24px;
+    overflow: hidden;
+}
+.rb-stepper__showcase-body {
+    min-width: 0;
+    transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rb-stepper__showcase-body--enter {
+    opacity: 0;
+    transform: translateY(8px);
+}
+.rb-stepper__showcase-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    color: var(--nexa-cyan);
+    margin-bottom: 8px;
+}
+.rb-stepper__showcase-index {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(0, 229, 255, 0.14);
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    color: #FFFFFF;
+}
+.rb-stepper__showcase-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+}
+.rb-stepper__showcase-desc {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.78);
+    margin: 0 0 14px;
+    max-width: 720px;
+}
+.rb-stepper__showcase-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.rb-stepper__controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+.rb-stepper__btn {
+    appearance: none;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.85);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+.rb-stepper__btn:hover:not(:disabled) {
+    border-color: rgba(0, 229, 255, 0.45);
+    color: #FFFFFF;
+    background: rgba(0, 229, 255, 0.1);
+}
+.rb-stepper__btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+.rb-stepper__btn--primary {
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(59, 130, 246, 0.22));
+    border-color: rgba(0, 229, 255, 0.48);
+    color: #FFFFFF;
+}
+.rb-stepper__btn--active {
+    border-color: var(--nexa-violet);
+    background: rgba(139, 92, 246, 0.2);
+    color: #E9D5FF;
+}
+@media (max-width: 992px) {
+    .rb-stepper__track {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .rb-stepper__glider {
+        display: none;
+    }
+    .rb-stepper__segment--active {
+        background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(139, 92, 246, 0.18));
+        border: 1px solid rgba(0, 229, 255, 0.45);
+    }
+    .rb-stepper__showcase {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 600px) {
+    .rb-stepper__track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .rb-stepper--framed {
+        padding: 12px;
+    }
+    .rb-stepper__showcase {
+        padding: 16px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .rb-blur-word,
     .rb-split-char {
@@ -436,9 +644,7 @@
     }
     .rb-shiny-text,
     .rb-gradient-text,
-    .rb-star-btn::after,
-    .rb-light-rays::before,
-    .rb-light-rays::after {
+    .rb-star-btn::after {
         animation: none !important;
     }
 }

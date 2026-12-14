@@ -902,6 +902,7 @@
     function initCardsAndBorders() {
         const spotlightSelectors = [
             '.nx-spec-card',
+            '.nx-intent-step__card',
             '.nx-arch-card',
             '.nx-usecase',
             '.nx-hub-item',
@@ -1189,37 +1190,276 @@
     }
 
     /* ------------------------------------------------------------
-       9. MOUNT ALL REACT BITS SYSTEMS ON PHASE 2 ENTRY
+       9. REACT BITS FRAMED HORIZONTAL STEPPER (Section 05: Intent -> Action)
+       ------------------------------------------------------------ */
+    function initIntentStepper() {
+        const section = document.getElementById('intentActionSection');
+        const pipeline = document.getElementById('intentPipeline');
+        if (!section || !pipeline || document.getElementById('rbIntentStepper')) return;
+
+        const stepEls = Array.from(pipeline.querySelectorAll('.nx-intent-step'));
+        if (!stepEls.length) return;
+
+        const stages = stepEls.map((el, i) => ({
+            num: el.querySelector('.nx-intent-step__num')?.textContent?.trim() || String(i + 1).padStart(2, '0'),
+            tag: el.querySelector('.nx-intent-step__tag')?.textContent?.trim() || `STAGE ${i + 1}`,
+            title: el.querySelector('.nx-intent-step__title')?.textContent?.trim() || '',
+            desc: el.querySelector('.nx-intent-step__desc')?.textContent?.trim() || '',
+            pills: Array.from(el.querySelectorAll('.nx-intent-pill')).map(p => p.textContent.trim())
+        }));
+
+        const stepper = document.createElement('div');
+        stepper.className = 'rb-stepper rb-stepper--framed';
+        stepper.id = 'rbIntentStepper';
+
+        // 1. Segmented horizontal track + spring glider
+        const track = document.createElement('div');
+        track.className = 'rb-stepper__track';
+        track.setAttribute('role', 'tablist');
+        track.setAttribute('aria-label', 'Nexa Cognitive Pipeline Stages');
+
+        const glider = document.createElement('div');
+        glider.className = 'rb-stepper__glider';
+        glider.setAttribute('aria-hidden', 'true');
+        track.appendChild(glider);
+
+        const segBtns = stages.map((stage, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'rb-stepper__segment';
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+
+            const badge = document.createElement('span');
+            badge.className = 'rb-stepper__badge';
+            badge.textContent = stage.num;
+
+            const meta = document.createElement('span');
+            meta.className = 'rb-stepper__meta';
+
+            const tag = document.createElement('span');
+            tag.className = 'rb-stepper__step-tag';
+            tag.textContent = stage.tag;
+
+            const title = document.createElement('span');
+            title.className = 'rb-stepper__step-title';
+            title.textContent = stage.title;
+
+            meta.appendChild(tag);
+            meta.appendChild(title);
+            btn.appendChild(badge);
+            btn.appendChild(meta);
+            track.appendChild(btn);
+            return btn;
+        });
+        stepper.appendChild(track);
+
+        // 2. Luminous linear progress track
+        const progress = document.createElement('div');
+        progress.className = 'rb-stepper__progress';
+        const progressFill = document.createElement('div');
+        progressFill.className = 'rb-stepper__progress-fill';
+        progress.appendChild(progressFill);
+        stepper.appendChild(progress);
+
+        // 3. Active Stage Spotlight Showcase + BorderGlow
+        const showcase = document.createElement('div');
+        showcase.className = 'rb-stepper__showcase rb-border-glow';
+        const rim = document.createElement('span');
+        rim.className = 'rb-border-glow__rim';
+        showcase.appendChild(rim);
+
+        showcase.addEventListener('pointermove', e => {
+            const rect = showcase.getBoundingClientRect();
+            const cx = rect.left + rect.width * 0.5;
+            const cy = rect.top + rect.height * 0.5;
+            const deg = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI) + 90;
+            showcase.style.setProperty('--cursor-angle', `${deg.toFixed(1)}deg`);
+            showcase.style.setProperty('--edge-proximity', '1');
+        }, { passive: true });
+        showcase.addEventListener('pointerleave', () => {
+            showcase.style.setProperty('--edge-proximity', '0');
+        }, { passive: true });
+
+        const body = document.createElement('div');
+        body.className = 'rb-stepper__showcase-body';
+
+        const eyebrow = document.createElement('div');
+        eyebrow.className = 'rb-stepper__showcase-eyebrow';
+        const indexBadge = document.createElement('span');
+        indexBadge.className = 'rb-stepper__showcase-index';
+        const tagLabel = document.createElement('span');
+        eyebrow.appendChild(indexBadge);
+        eyebrow.appendChild(tagLabel);
+
+        const titleEl = document.createElement('h3');
+        titleEl.className = 'rb-stepper__showcase-title';
+        const descEl = document.createElement('p');
+        descEl.className = 'rb-stepper__showcase-desc';
+        const pillsEl = document.createElement('div');
+        pillsEl.className = 'rb-stepper__showcase-pills';
+
+        body.appendChild(eyebrow);
+        body.appendChild(titleEl);
+        body.appendChild(descEl);
+        body.appendChild(pillsEl);
+        showcase.appendChild(body);
+
+        const controls = document.createElement('div');
+        controls.className = 'rb-stepper__controls';
+
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'rb-stepper__btn';
+        prevBtn.textContent = '\u2190 Prev';
+
+        const autoBtn = document.createElement('button');
+        autoBtn.type = 'button';
+        autoBtn.className = 'rb-stepper__btn';
+        autoBtn.textContent = 'Auto';
+        autoBtn.setAttribute('aria-pressed', 'false');
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'rb-stepper__btn rb-stepper__btn--primary';
+        nextBtn.textContent = 'Next \u2192';
+
+        controls.appendChild(prevBtn);
+        controls.appendChild(autoBtn);
+        controls.appendChild(nextBtn);
+        showcase.appendChild(controls);
+        stepper.appendChild(showcase);
+
+        pipeline.parentNode.insertBefore(stepper, pipeline);
+
+        let currentIdx = Math.max(0, stepEls.findIndex(el => el.classList.contains('nx-intent-step--active')));
+        let autoTimer = null;
+
+        const positionGlider = (idx) => {
+            const target = segBtns[idx];
+            if (!target) return;
+            const w = target.offsetWidth;
+            const x = target.offsetLeft;
+            if (w > 0) {
+                glider.style.width = `${w}px`;
+                glider.style.transform = `translate3d(${x}px, 0, 0)`;
+            }
+        };
+
+        const renderUI = (idx, animateText = true) => {
+            currentIdx = idx;
+            const stage = stages[idx];
+            if (!stage) return;
+
+            segBtns.forEach((btn, i) => {
+                const isActive = i === idx;
+                const isComplete = i < idx;
+                btn.classList.toggle('rb-stepper__segment--active', isActive);
+                btn.classList.toggle('rb-stepper__segment--complete', isComplete);
+                btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                const badge = btn.querySelector('.rb-stepper__badge');
+                if (badge) badge.textContent = isComplete ? '\u2713' : stages[i].num;
+            });
+
+            progressFill.style.width = `${((idx + 1) / stages.length) * 100}%`;
+            prevBtn.disabled = idx === 0;
+            nextBtn.textContent = idx === stages.length - 1 ? 'Restart \u21BA' : 'Next \u2192';
+
+            const applyContent = () => {
+                indexBadge.textContent = `STAGE ${stage.num} / 0${stages.length}`;
+                tagLabel.textContent = stage.tag;
+                titleEl.textContent = stage.title;
+                descEl.textContent = stage.desc;
+                pillsEl.textContent = '';
+                stage.pills.forEach(text => {
+                    const chip = document.createElement('span');
+                    chip.className = 'nx-intent-pill';
+                    chip.textContent = text;
+                    pillsEl.appendChild(chip);
+                });
+            };
+
+            if (animateText) {
+                body.classList.add('rb-stepper__showcase-body--enter');
+                requestAnimationFrame(() => {
+                    applyContent();
+                    requestAnimationFrame(() => body.classList.remove('rb-stepper__showcase-body--enter'));
+                });
+            } else {
+                applyContent();
+            }
+
+            requestAnimationFrame(() => positionGlider(idx));
+        };
+
+        const stopAuto = () => {
+            if (autoTimer) {
+                clearInterval(autoTimer);
+                autoTimer = null;
+            }
+            autoBtn.classList.remove('rb-stepper__btn--active');
+            autoBtn.setAttribute('aria-pressed', 'false');
+        };
+
+        const selectStage = (idx, silent = false) => {
+            const next = ((idx % stages.length) + stages.length) % stages.length;
+            renderUI(next, true);
+            window.dispatchEvent(new CustomEvent('nexa:intent-select', { detail: { idx: next, silent } }));
+        };
+
+        segBtns.forEach((btn, idx) => {
+            btn.addEventListener('click', () => {
+                stopAuto();
+                selectStage(idx, false);
+            });
+        });
+
+        prevBtn.addEventListener('click', () => {
+            stopAuto();
+            if (currentIdx > 0) selectStage(currentIdx - 1, false);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            stopAuto();
+            selectStage(currentIdx === stages.length - 1 ? 0 : currentIdx + 1, false);
+        });
+
+        autoBtn.addEventListener('click', () => {
+            if (autoTimer) {
+                stopAuto();
+                return;
+            }
+            autoBtn.classList.add('rb-stepper__btn--active');
+            autoBtn.setAttribute('aria-pressed', 'true');
+            autoTimer = setInterval(() => {
+                selectStage((currentIdx + 1) % stages.length, true);
+            }, 4200);
+        });
+
+        window.addEventListener('nexa:intent-step', (e) => {
+            const idx = e?.detail?.idx;
+            if (typeof idx === 'number' && idx !== currentIdx) {
+                stopAuto();
+                renderUI(idx, true);
+            }
+        });
+
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(() => positionGlider(currentIdx)).observe(track);
+        }
+        window.addEventListener('resize', () => positionGlider(currentIdx));
+
+        renderUI(currentIdx, false);
+    }
+
+    /* ------------------------------------------------------------
+       10. MOUNT ALL REACT BITS SYSTEMS ON PHASE 2 ENTRY
        ------------------------------------------------------------ */
     function initReactBitsFX() {
         if (rbInitialized) return;
         rbInitialized = true;
 
-        // 1. Mount Background Shaders cleanly into existing sections
-        const heroBg = document.querySelector('#heroSection .nx-hero__bg');
-        if (heroBg) {
-            const auroraWrap = document.createElement('div');
-            auroraWrap.className = 'rb-bg-layer rb-aurora-layer';
-            heroBg.prepend(auroraWrap);
-            mountAurora(auroraWrap, { speed: 0.9 });
-        }
-
-        const productSec = document.getElementById('productSection');
-        if (productSec && !productSec.querySelector('.rb-light-rays')) {
-            const rays = document.createElement('div');
-            rays.className = 'rb-light-rays';
-            rays.setAttribute('aria-hidden', 'true');
-            productSec.prepend(rays);
-        }
-
-        const networkSec = document.getElementById('featureNetworkSection');
-        if (networkSec) {
-            const threadsWrap = document.createElement('div');
-            threadsWrap.className = 'rb-bg-layer rb-threads-layer';
-            networkSec.prepend(threadsWrap);
-            mountThreads(threadsWrap);
-        }
-
+        // 1. Mount clean Background Shaders (Architecture DotGrid + CTA Particles only)
         const archSec = document.getElementById('architectureSection');
         if (archSec) {
             const dotWrap = document.createElement('div');
@@ -1236,7 +1476,8 @@
             mountParticles(partWrap);
         }
 
-        // 2. Text, Card, Micro & Spark engines
+        // 2. Framed Horizontal Stepper, Text, Card, Micro & Spark engines
+        initIntentStepper();
         initTextAnimations();
         initCardsAndBorders();
         initMicroInteractions();
