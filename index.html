@@ -39,7 +39,7 @@
          INTRO VIDEO STAGE
          ====================================================== -->
     <div class="intro-overlay" id="introOverlay" aria-label="Nexa AI Intro Experience">
-        <video class="intro-overlay__video" id="introVideo" playsinline autoplay preload="auto" disablePictureInPicture>
+        <video class="intro-overlay__video" id="introVideo" playsinline autoplay preload="auto" disablePictureInPicture disableRemotePlayback controlsList="nodownload nofullscreen noremoteplayback" x-webkit-airplay="deny">
             <source src="assets/video/intro.mp4" type="video/mp4">
         </video>
         <div class="intro-overlay__vignette" aria-hidden="true"></div>
@@ -544,6 +544,10 @@
                             class="nx-video"
                             playsinline
                             preload="auto"
+                            disablePictureInPicture
+                            disableRemotePlayback
+                            controlsList="nodownload nofullscreen noremoteplayback"
+                            x-webkit-airplay="deny"
                             poster="assets/room-base/00.png"
                             aria-label="Nexa AI Room Demonstration"
                         ></video>

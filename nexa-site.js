@@ -647,6 +647,7 @@
             bootOfficialSite();
             return;
         }
+        try { introVideo.disableRemotePlayback = true; } catch (_) {}
 
         let diveShown = false;
         let isDiving  = false;
@@ -862,13 +863,13 @@
                             syncIntroMuteUI();
                         };
                         const cleanupUnmute = () => {
-                            ['touchend', 'click', 'keydown'].forEach(ev =>
+                            ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev =>
                                 document.removeEventListener(ev, unlockAudio, { capture: true })
                             );
                             introUnmuteCleanup = null;
                         };
                         introUnmuteCleanup = cleanupUnmute;
-                        ['touchend', 'click', 'keydown'].forEach(ev =>
+                        ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev =>
                             document.addEventListener(ev, unlockAudio, { capture: true, passive: true })
                         );
                     } catch (_err) {
@@ -1994,6 +1995,7 @@
         const resetBtn     = document.getElementById('videoResetBtn');
         const scenariosBar = document.getElementById('commandScenariosBar');
         if (!video || !commandBtn) return;
+        try { video.disableRemotePlayback = true; } catch (_) {}
 
         if (!commandBtn.querySelector('.nx-command-btn__label')) {
             commandBtn.innerHTML =
