@@ -49,18 +49,26 @@
             <span class="intro-brand__text">NEXA AI</span>
         </div>
 
-        <button type="button" class="intro-sound-hint" id="introSoundHint" hidden aria-label="Enable intro video audio">
-            <span class="intro-sound-hint__dot"></span>
-            <span>Click anywhere for audio</span>
-        </button>
-
-        <button type="button" class="intro-skip-btn" id="btnSkipIntro" aria-label="Skip intro video">
-            <span>SKIP</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <polyline points="5 4 15 12 5 20 5 4"></polyline>
-                <line x1="19" y1="5" x2="19" y2="19"></line>
-            </svg>
-        </button>
+        <div class="intro-actions">
+            <button type="button" class="intro-icon-btn" id="btnIntroMute" aria-label="Mute or unmute intro audio" aria-pressed="false" title="Mute / Unmute Video Audio">
+                <span class="intro-icon-btn__emoji" id="introMuteIcon" aria-hidden="true">🔊</span>
+                <span class="intro-icon-btn__label" id="introMuteLabel">SOUND</span>
+            </button>
+            <button type="button" class="intro-icon-btn intro-icon-btn--rotate" id="btnIntroRotate" aria-label="Rotate intro video to landscape view" aria-pressed="false" title="Rotate Video">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16.47 2.05A10 10 0 0 1 22 12"/>
+                    <path d="M21 7v5h-5"/>
+                    <rect x="3" y="8" width="13" height="13" rx="2"/>
+                </svg>
+            </button>
+            <button type="button" class="intro-skip-btn" id="btnSkipIntro" aria-label="Skip intro video">
+                <span>SKIP</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <polyline points="5 4 15 12 5 20 5 4"></polyline>
+                    <line x1="19" y1="5" x2="19" y2="19"></line>
+                </svg>
+            </button>
+        </div>
 
         <div class="intro-progress" aria-hidden="true">
             <div class="intro-progress__fill" id="introProgressFill"></div>

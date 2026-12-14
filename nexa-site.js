@@ -51,9 +51,76 @@
             this.bgm.preload = 'auto';
             this.bgm.volume = BGM_BASE_VOLUME;
             this.updateMuteUI();
+            this.initVisibilityControl();
             if (!document.documentElement.classList.contains('nx-has-intro')) {
                 this.welcomeSiteMusic();
             }
+        },
+        initVisibilityControl() {
+            if (this._visBound) return;
+            this._visBound = true;
+
+            const onHidden = () => {
+                if (this.bgm && !this.bgm.paused) {
+                    this.pausedByVisibility = true;
+                    this.stopBgm();
+                } else {
+                    this.pausedByVisibility = false;
+                }
+                this.stopAllSfx();
+
+                const nexaVideo = document.getElementById('nexaVideo');
+                if (nexaVideo && !nexaVideo.paused && !nexaVideo.ended) {
+                    this._pausedCommandVideoOnHide = true;
+                    try { nexaVideo.pause(); } catch (_) {}
+                }
+
+                const introVideo = document.getElementById('introVideo');
+                if (document.documentElement.classList.contains('nx-has-intro') && introVideo && !introVideo.paused && !introVideo.ended) {
+                    this._pausedIntroVideoOnHide = true;
+                    try { introVideo.pause(); } catch (_) {}
+                }
+            };
+
+            const onVisible = () => {
+                if (document.hidden) return;
+                if (document.documentElement.classList.contains('nx-has-intro')) {
+                    const introVideo = document.getElementById('introVideo');
+                    if (this._pausedIntroVideoOnHide && introVideo && !introVideo.ended) {
+                        this._pausedIntroVideoOnHide = false;
+                        const p = introVideo.play();
+                        if (p && p.catch) p.catch(() => {});
+                    }
+                    return;
+                }
+
+                if (this._pausedCommandVideoOnHide) {
+                    this._pausedCommandVideoOnHide = false;
+                    const nexaVideo = document.getElementById('nexaVideo');
+                    if (nexaVideo && !nexaVideo.ended) {
+                        nexaVideo.muted = this.muted;
+                        nexaVideo.volume = this.muted ? 0 : 1.0;
+                        const p = nexaVideo.play();
+                        if (p && p.catch) p.catch(() => {});
+                    }
+                }
+
+                if (!this.muted && (this.pausedByVisibility || (this.bgm && this.bgm.paused))) {
+                    this.pausedByVisibility = false;
+                    this.startBgm();
+                } else {
+                    this.pausedByVisibility = false;
+                }
+            };
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) onHidden();
+                else onVisible();
+            });
+            window.addEventListener('pagehide', onHidden);
+            window.addEventListener('pageshow', () => {
+                if (!document.hidden) onVisible();
+            });
         },
         welcomeSiteMusic() {
             if (this.muted) return;
@@ -559,7 +626,10 @@
         const introOverlay    = document.getElementById('introOverlay');
         const introVideo      = document.getElementById('introVideo');
         const btnSkipIntro    = document.getElementById('btnSkipIntro');
-        const introSoundHint  = document.getElementById('introSoundHint');
+        const btnIntroMute    = document.getElementById('btnIntroMute');
+        const btnIntroRotate  = document.getElementById('btnIntroRotate');
+        const introMuteIcon   = document.getElementById('introMuteIcon');
+        const introMuteLabel  = document.getElementById('introMuteLabel');
         const progressFill    = document.getElementById('introProgressFill');
         const diveInContainer = document.getElementById('diveInContainer');
         const btnDiveIn       = document.getElementById('btnDiveIn');
@@ -576,17 +646,71 @@
         let diveShown = false;
         let isDiving  = false;
         let progressRaf = 0;
+        let introUserMuted = false;
+        let introUnlocked = false;
+        let introUnmuteCleanup = null;
+
+        const syncIntroMuteUI = () => {
+            if (!btnIntroMute) return;
+            const isMuted = introVideo.muted;
+            btnIntroMute.classList.toggle('intro-icon-btn--muted', isMuted);
+            btnIntroMute.setAttribute('aria-pressed', String(isMuted));
+            if (introMuteIcon) introMuteIcon.textContent = isMuted ? '🔇' : '🔊';
+            if (introMuteLabel) {
+                introMuteLabel.textContent = isMuted
+                    ? ((introUnlocked || introUserMuted) ? 'MUTED' : 'TAP SOUND')
+                    : 'SOUND';
+            }
+        };
+
+        const ensureIntroPlaysCleanly = () => {
+            if (diveShown || isDiving || introVideo.ended) return;
+            if (introVideo.paused) {
+                const p = introVideo.play();
+                if (p && p.catch) p.catch(() => {});
+            }
+            // Defensive mobile resume check if browser briefly stalled audio sink switch
+            setTimeout(() => {
+                if (!diveShown && !isDiving && !document.hidden && introVideo.paused && !introVideo.ended) {
+                    const p2 = introVideo.play();
+                    if (p2 && p2.catch) p2.catch(() => {});
+                }
+            }, 60);
+        };
+
+        if (btnIntroRotate) {
+            btnIntroRotate.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const rotated = introOverlay.classList.toggle('intro-overlay--rotated');
+                btnIntroRotate.classList.toggle('intro-icon-btn--active', rotated);
+                btnIntroRotate.setAttribute('aria-pressed', String(rotated));
+            });
+        }
+
+        if (btnIntroMute) {
+            btnIntroMute.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (introUnmuteCleanup) introUnmuteCleanup();
+                introUnlocked = true;
+                const nextMuted = !introVideo.muted;
+                introUserMuted = nextMuted;
+                introVideo.muted = nextMuted;
+                introVideo.volume = nextMuted ? 0 : 1.0;
+                ensureIntroPlaysCleanly();
+                syncIntroMuteUI();
+            });
+        }
 
         const showDiveInStage = () => {
             if (diveShown) return;
             diveShown = true;
+            if (introUnmuteCleanup) introUnmuteCleanup();
             if (progressRaf) {
                 cancelAnimationFrame(progressRaf);
                 progressRaf = 0;
             }
             if (progressFill) progressFill.style.width = '100%';
             if (btnSkipIntro) btnSkipIntro.classList.add('intro-skip-btn--hidden');
-            if (introSoundHint) introSoundHint.hidden = true;
 
             if (diveInContainer) {
                 diveInContainer.classList.add('divein-container--visible');
@@ -613,13 +737,14 @@
             }
         };
 
-        // Start playback seamlessly (unmuted first, smooth muted fallback ONLY when NotAllowedError)
+        // Default: play MP4 with audio; only if browser blocks unmuted autoplay, fallback silently & unmute cleanly on first tap without freezing playback
         const startIntroPlayback = async (isRetry = false) => {
             try {
-                introVideo.muted = false;
-                introVideo.volume = 1.0;
+                introVideo.muted = introUserMuted;
+                introVideo.volume = introUserMuted ? 0 : 1.0;
                 await introVideo.play();
-                if (introSoundHint) introSoundHint.hidden = true;
+                introUnlocked = true;
+                syncIntroMuteUI();
                 tickProgress();
             } catch (err) {
                 if (!isRetry && err && err.name === 'AbortError') {
@@ -629,33 +754,35 @@
                 try {
                     introVideo.muted = true;
                     await introVideo.play();
+                    syncIntroMuteUI();
                     tickProgress();
-                    if (introSoundHint) introSoundHint.hidden = false;
 
-                    const unmuteOnInteract = (e) => {
-                        if (e.target && e.target.closest && e.target.closest('#btnSkipIntro, #btnDiveIn')) return;
-                        introVideo.muted = false;
-                        introVideo.volume = 1.0;
-                        if (introSoundHint) introSoundHint.hidden = true;
+                    let handledUnlock = false;
+                    const unlockAudio = (e) => {
+                        if (handledUnlock) return;
+                        if (e && e.target && e.target.closest && e.target.closest('#btnSkipIntro, #btnDiveIn, #btnIntroRotate, #btnIntroMute')) {
+                            return;
+                        }
+                        handledUnlock = true;
                         cleanupUnmute();
-                    };
-                    const cleanupUnmute = () => {
-                        ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click'].forEach(ev =>
-                            document.removeEventListener(ev, unmuteOnInteract, { capture: true })
-                        );
-                    };
-                    ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click'].forEach(ev =>
-                        document.addEventListener(ev, unmuteOnInteract, { capture: true, passive: true })
-                    );
-                    if (introSoundHint) {
-                        introSoundHint.addEventListener('click', (e) => {
-                            e.stopPropagation();
+                        introUnlocked = true;
+                        if (!introUserMuted) {
                             introVideo.muted = false;
                             introVideo.volume = 1.0;
-                            introSoundHint.hidden = true;
-                            cleanupUnmute();
-                        });
-                    }
+                        }
+                        ensureIntroPlaysCleanly();
+                        syncIntroMuteUI();
+                    };
+                    const cleanupUnmute = () => {
+                        ['touchend', 'click', 'keydown'].forEach(ev =>
+                            document.removeEventListener(ev, unlockAudio, { capture: true })
+                        );
+                        introUnmuteCleanup = null;
+                    };
+                    introUnmuteCleanup = cleanupUnmute;
+                    ['touchend', 'click', 'keydown'].forEach(ev =>
+                        document.addEventListener(ev, unlockAudio, { capture: true, passive: true })
+                    );
                 } catch (_err) {
                     showDiveInStage();
                 }
@@ -679,7 +806,6 @@
                 if (diveShown || isDiving) return;
                 AudioController.play('act');
                 btnSkipIntro.classList.add('intro-skip-btn--hidden');
-                if (introSoundHint) introSoundHint.hidden = true;
 
                 const finishAtEnd = () => {
                     try { introVideo.pause(); } catch (_) {}
@@ -709,11 +835,17 @@
             diveLogoImg.decode().catch(() => {});
         }
 
-        // Press DIVE IN -> Locked 60/120fps compositor-only Logo Explosion into Hero; heavy sections chunked after fade completes
+        // Press DIVE IN -> Reset rotation back to portrait + Locked 60/120fps Logo Explosion into Hero
         btnDiveIn.addEventListener('click', () => {
             if (isDiving) return;
             isDiving = true;
 
+            if (introUnmuteCleanup) introUnmuteCleanup();
+            introOverlay.classList.remove('intro-overlay--rotated');
+            if (btnIntroRotate) {
+                btnIntroRotate.classList.remove('intro-icon-btn--active');
+                btnIntroRotate.setAttribute('aria-pressed', 'false');
+            }
             try { introVideo.pause(); introVideo.muted = true; } catch (_) {}
 
             // Play dive impact chime (BGM starts inside bootOfficialSite welcoming the user)

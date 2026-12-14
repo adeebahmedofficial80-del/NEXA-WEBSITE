@@ -86,6 +86,20 @@ html.nx-has-intro .official-site {
     object-fit: cover;
     display: block;
     background: #05070A;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.intro-overlay.intro-overlay--rotated .intro-overlay__video {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 9001;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    transform: translate(-50%, -50%) rotate(90deg);
 }
 .intro-overlay__vignette {
     position: absolute;
@@ -116,11 +130,51 @@ html.nx-has-intro .official-site {
     letter-spacing: 2.5px;
     color: rgba(248, 250, 252, 0.85);
 }
-.intro-skip-btn {
+.intro-actions {
     position: fixed;
     top: 22px;
     right: 28px;
     z-index: 9020;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.intro-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: rgba(5, 7, 10, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: rgba(248, 250, 252, 0.9);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease, opacity 0.3s ease;
+}
+.intro-icon-btn:hover {
+    border-color: var(--nexa-cyan);
+    background: rgba(0, 229, 255, 0.14);
+    color: #FFFFFF;
+}
+.intro-icon-btn--muted {
+    border-color: rgba(255, 255, 255, 0.14);
+    color: rgba(248, 250, 252, 0.62);
+}
+.intro-icon-btn--rotate {
+    display: none;
+    padding: 8px 10px;
+}
+.intro-icon-btn--active {
+    border-color: var(--nexa-cyan);
+    background: rgba(0, 229, 255, 0.18);
+    color: var(--nexa-cyan);
+}
+.intro-skip-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -132,6 +186,7 @@ html.nx-has-intro .official-site {
     font-size: 11.5px;
     font-weight: 600;
     letter-spacing: 2px;
+    cursor: pointer;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease, opacity 0.3s ease;
@@ -146,32 +201,7 @@ html.nx-has-intro .official-site {
     opacity: 0;
     pointer-events: none;
     transform: translateY(-6px);
-}
-.intro-sound-hint {
-    position: fixed;
-    bottom: 24px;
-    left: 28px;
-    z-index: 9015;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: rgba(5, 7, 10, 0.68);
-    border: 1px solid rgba(0, 229, 255, 0.3);
-    color: rgba(226, 232, 240, 0.88);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.6px;
-    backdrop-filter: blur(10px);
-}
-.intro-sound-hint__dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--nexa-cyan);
-    box-shadow: 0 0 8px var(--nexa-cyan);
-    animation: statusPulse 1.8s infinite;
+    display: none;
 }
 .intro-progress {
     position: fixed;
@@ -1563,6 +1593,7 @@ html.nx-has-intro .official-site {
     .nx-tiers__grid { grid-template-columns: 1fr; max-width: 480px; }
     .nx-product__img { max-width: 420px; max-height: 55vh; }
     .nx-company__stats { grid-template-columns: 1fr; }
+    .intro-icon-btn--rotate { display: inline-flex; }
 }
 
 @media (max-width: 767px) {
@@ -1579,10 +1610,12 @@ html.nx-has-intro .official-site {
     .nx-tiers__grid    { grid-template-columns: 1fr; }
     .nx-product__img   { max-width: 320px; max-height: 50vh; }
 
-    /* Intro Overlay Mobile Fit */
-    .intro-brand { top: 16px; left: 16px; }
-    .intro-skip-btn { top: 14px; right: 16px; padding: 8px 14px; font-size: 11px; }
-    .intro-sound-hint { left: 50%; transform: translateX(-50%); bottom: 20px; white-space: nowrap; }
+    /* Intro Overlay Mobile Fit (Zoomed cover in portrait by default; rotate toggle available) */
+    .intro-brand { top: 16px; left: 14px; }
+    .intro-brand__text { font-size: 11px; letter-spacing: 2px; }
+    .intro-actions { top: 14px; right: 12px; gap: 6px; }
+    .intro-icon-btn { padding: 7px 10px; font-size: 10.5px; }
+    .intro-skip-btn { padding: 7px 12px; font-size: 10.5px; letter-spacing: 1.5px; }
     .divein-container { bottom: 14%; }
     .divein-btn { padding: 14px 38px; font-size: 12px; letter-spacing: 3.5px; }
 
@@ -1632,11 +1665,8 @@ html.nx-has-intro .official-site {
     .nx-command__stage { max-width: 100%; }
 }
 
-@media (max-width: 768px) and (orientation: portrait) {
-    .intro-overlay__video { object-fit: contain; }
-}
-
 @media (max-width: 480px) {
+    .intro-icon-btn__label { display: none; }
     .nx-hero__eyebrow { font-size: 9.5px; letter-spacing: 1.5px; }
     .nx-hero__statement { font-size: clamp(11.5px, 3.4vw, 15px); letter-spacing: 2px; }
     .nx-hero__copy { font-size: 14px; margin-bottom: 28px; }
