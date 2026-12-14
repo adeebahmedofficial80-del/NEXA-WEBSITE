@@ -15,10 +15,15 @@
     'use strict';
 
     // ============================================================
-    // AUDIO CONTROLLER & SFX MANAGEMENT
+    // AUDIO CONTROLLER, AMBIENT BGM & SFX MANAGEMENT
     // ============================================================
+    const BGM_BASE_VOLUME = 0.10;
+    const BGM_DUCK_VOLUME = 0.04;
+
     const AudioController = {
         muted: false,
+        bgmDuckCount: 0,
+        bgm: null,
         sounds: {
             act:           new Audio('assets/audio/01.mp3'),
             cmd:           new Audio('assets/audio/02.mp3'),
@@ -38,7 +43,67 @@
             Object.values(this.sounds).forEach(audio => {
                 audio.preload = 'auto';
             });
+            this.bgm = new Audio('assets/audio/bg-ambient.mp3');
+            this.bgm.loop = true;
+            this.bgm.preload = 'auto';
+            this.bgm.volume = BGM_BASE_VOLUME;
             this.updateMuteUI();
+            this.bindAutoplayUnlock();
+            if (!this.muted) {
+                this.startBgm();
+            }
+        },
+        bindAutoplayUnlock() {
+            if (this._onFirstGesture) return;
+            const onFirstGesture = (e) => {
+                if (e && e.target && e.target.closest('#globalSoundToggle, #mobileSoundToggle, #commandSoundToggle')) {
+                    return;
+                }
+                if (!this.muted && this.bgm && this.bgm.paused) {
+                    this.startBgm();
+                }
+            };
+            ['click', 'touchstart', 'keydown'].forEach(evt => {
+                window.addEventListener(evt, onFirstGesture, { passive: true });
+            });
+            this._onFirstGesture = onFirstGesture;
+        },
+        clearAutoplayUnlock() {
+            if (!this._onFirstGesture) return;
+            ['click', 'touchstart', 'keydown'].forEach(evt => {
+                window.removeEventListener(evt, this._onFirstGesture);
+            });
+            this._onFirstGesture = null;
+        },
+        startBgm() {
+            if (this.muted || !this.bgm) return;
+            this.bgm.volume = this.bgmDuckCount > 0 ? BGM_DUCK_VOLUME : BGM_BASE_VOLUME;
+            if (!this.bgm.paused) {
+                this.clearAutoplayUnlock();
+                return;
+            }
+            try {
+                const p = this.bgm.play();
+                if (p && typeof p.then === 'function') {
+                    p.then(() => {
+                        this.clearAutoplayUnlock();
+                    }).catch(() => { /* Awaits first user interaction when autoplay is restricted */ });
+                } else {
+                    this.clearAutoplayUnlock();
+                }
+            } catch (_) {}
+        },
+        stopBgm() {
+            if (!this.bgm) return;
+            try {
+                this.bgm.pause();
+            } catch (_) {}
+        },
+        setBgmDuck(ducked) {
+            this.bgmDuckCount = ducked ? 1 : 0;
+            if (this.bgm) {
+                this.bgm.volume = ducked ? BGM_DUCK_VOLUME : BGM_BASE_VOLUME;
+            }
         },
         toggleMute() {
             this.muted = !this.muted;
@@ -46,8 +111,11 @@
                 localStorage.setItem('nexa_sound_muted', String(this.muted));
             } catch (_) {}
             this.updateMuteUI();
-            if (!this.muted) {
+            if (this.muted) {
+                this.stopBgm();
+            } else {
                 this.play('act');
+                this.startBgm();
             }
             return this.muted;
         },
@@ -1285,7 +1353,8 @@
 
         const cmd = COMMANDS[currentCommandIndex];
 
-        // Play 02.mp3 Voice Chime
+        // Play 02.mp3 Voice Chime & duck ambient music cleanly
+        AudioController.setBgmDuck(true);
         AudioController.play('cmd');
 
         // Play Synchronized Room SFX
@@ -1333,10 +1402,12 @@
         video.play().catch(err => {
             console.warn('[Nexa Command] Video play error:', err);
             commandPlaying = false;
+            AudioController.setBgmDuck(false);
         });
     }
 
     function onVideoEnded() {
+        AudioController.setBgmDuck(false);
         const sfxIndicator = document.getElementById('sfxIndicator');
         if (sfxIndicator) sfxIndicator.classList.remove('nx-sfx-badge--active');
 
@@ -1349,6 +1420,7 @@
     }
 
     function resetCommandExperience() {
+        AudioController.setBgmDuck(false);
         AudioController.play('act');
         const video = document.getElementById('nexaVideo');
         if (video) {
